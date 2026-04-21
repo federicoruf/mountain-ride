@@ -12,7 +12,7 @@ import {
 } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import type { GpsStatus, RoutePoint, Stats } from '../../types'
+import type { GpsStatus, RoutePoint, Stats } from '../../../types'
 
 type LeafletIconDefaultPrototype = {
   _getIconUrl?: unknown
