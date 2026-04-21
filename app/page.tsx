@@ -1,4 +1,4 @@
-import MapWrapper from './components/MapWrapper'
+import MapWrapper from './components/MapWrapper/MapWrapper'
 
 export default function HomePage() {
   return (
