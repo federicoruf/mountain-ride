@@ -19,7 +19,7 @@ export default function Stats() {
 
   return (
     <div className={styles.statsGrid}>
-      {options.map(s => (
+      {options.map((s) => (
         <div key={s.label} className={styles.statCard}>
           <div className={styles.statLabel}>{s.label}</div>
           <div>

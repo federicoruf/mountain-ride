@@ -1,5 +1,8 @@
+// GPXViewer.tsx
 'use client'
 
+import { useEffect } from 'react'
+import L from 'leaflet'
 import styles from './GPXViewer.module.css'
 import { GPS_LABELS, GPS_COLORS } from '../../../constants'
 import { GPXViewerProvider, useGPXViewer } from './GPCViewer.context'
@@ -9,14 +12,35 @@ import Stats from './Stats/Stats'
 import Controllers from './Controllers/Controllers'
 
 function GPXViewerContent() {
-  const {
-    mapRef,
-    gpsStatus
-  } = useGPXViewer()
+  const { mapRef, mapInstanceRef, gpsStatus } = useGPXViewer()
+
+  useEffect(() => {
+    if (!mapRef.current) return
+    if (mapInstanceRef.current) {
+      mapInstanceRef.current.remove()
+      mapInstanceRef.current = null
+    }
+
+    const map = L.map(mapRef.current, { zoomControl: false }).setView([40.416775, -3.70379], 6)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap',
+      maxZoom: 19,
+    }).addTo(map)
+    L.control.zoom({ position: 'bottomright' }).addTo(map)
+    mapInstanceRef.current = map
+
+    const observer = new ResizeObserver(() => map.invalidateSize())
+    observer.observe(mapRef.current)
+
+    return () => {
+      observer.disconnect()
+      map.remove()
+      mapInstanceRef.current = null
+    }
+  }, [])
 
   return (
     <div className={styles.wrapper}>
-      {/* Header */}
       <div className={styles.topbar}>
         <span className={styles.wordmark}>
           GPX<span className={styles.wordmarkAccent}>/</span>GUIDE
@@ -27,13 +51,11 @@ function GPXViewerContent() {
         </div>
       </div>
 
-     <Dropzone />
-      {/* Mapa */}
-      <div ref={mapRef} className={styles.mapContainer} />
-
+      <Dropzone />
+      <div ref={mapRef} className={styles.mapContainer}></div>
       <Progress />
       <Stats />
-      <Controllers/>
+      <Controllers />
     </div>
   )
 }

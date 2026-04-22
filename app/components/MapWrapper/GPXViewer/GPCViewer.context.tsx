@@ -5,7 +5,6 @@ import {
   PropsWithChildren,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -28,7 +27,7 @@ L.Icon.Default.mergeOptions({
 
 export type GPXViewerContextValue = {
   mapRef: React.RefObject<HTMLDivElement | null>
-
+  mapInstanceRef: React.RefObject<L.Map | null>
   routePoints: RoutePoint[]
   totalDist: number
   stats: Stats
@@ -73,38 +72,21 @@ export function GPXViewerProvider({ children }: PropsWithChildren) {
   const [gpsStatus, setGpsStatus] = useState<GpsStatus>('inactive')
   const [fileName, setFileName] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!mapRef.current) return
-    if (mapInstanceRef.current) {
-      mapInstanceRef.current.remove()
-      mapInstanceRef.current = null
-    }
-
-    const map = L.map(mapRef.current, { zoomControl: false }).setView([40.416775, -3.70379], 6)
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap',
-      maxZoom: 19,
-    }).addTo(map)
-    L.control.zoom({ position: 'bottomright' }).addTo(map)
-    mapInstanceRef.current = map
-
-    return () => {
-      map.remove()
-      mapInstanceRef.current = null
-    }
-  }, [])
-
   const haversine = useCallback((a: RoutePoint, b: RoutePoint): number => {
     const R = 6371
-    const dLat = (b.lat - a.lat) * Math.PI / 180
-    const dLng = (b.lng - a.lng) * Math.PI / 180
-    const x = Math.sin(dLat / 2) ** 2
-      + Math.cos(a.lat * Math.PI / 180) * Math.cos(b.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2
+    const dLat = ((b.lat - a.lat) * Math.PI) / 180
+    const dLng = ((b.lng - a.lng) * Math.PI) / 180
+    const x =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos((a.lat * Math.PI) / 180) *
+        Math.cos((b.lat * Math.PI) / 180) *
+        Math.sin(dLng / 2) ** 2
     return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x))
   }, [])
 
   const calcTotalDist = useCallback(
-    (pts: RoutePoint[]) => pts.reduce((acc, pt, i) => (i === 0 ? 0 : acc + haversine(pts[i - 1], pt)), 0),
+    (pts: RoutePoint[]) =>
+      pts.reduce((acc, pt, i) => (i === 0 ? 0 : acc + haversine(pts[i - 1], pt)), 0),
     [haversine],
   )
 
@@ -188,18 +170,26 @@ export function GPXViewerProvider({ children }: PropsWithChildren) {
         if (!map) return
 
         if (routeLayerRef.current) map.removeLayer(routeLayerRef.current)
-        routeLayerRef.current = L.polyline(pts.map((p) => [p.lat, p.lng]), {
-          color: '#D84315',
-          weight: 3,
-          opacity: 1,
-        }).addTo(map)
+        routeLayerRef.current = L.polyline(
+          pts.map((p) => [p.lat, p.lng]),
+          {
+            color: '#D84315',
+            weight: 3,
+            opacity: 1,
+          },
+        ).addTo(map)
         map.fitBounds(routeLayerRef.current.getBounds(), { padding: [40, 40] })
 
         const dist = calcTotalDist(pts)
         setRoutePoints(pts)
         setTotalDist(dist)
         setFileName(file.name)
-        setStats((s) => ({ ...s, remain: parseFloat(dist.toFixed(1)), dist: 0, progress: 0 }))
+        setStats((s) => ({
+          ...s,
+          remain: parseFloat(dist.toFixed(1)),
+          dist: 0,
+          progress: 0,
+        }))
       }
       reader.readAsText(file)
     },
@@ -233,7 +223,8 @@ export function GPXViewerProvider({ children }: PropsWithChildren) {
           iconAnchor: [7, 7],
         })
 
-        if (!userMarkerRef.current) userMarkerRef.current = L.marker([lat, lng], { icon }).addTo(map)
+        if (!userMarkerRef.current)
+          userMarkerRef.current = L.marker([lat, lng], { icon }).addTo(map)
         else userMarkerRef.current.setLatLng([lat, lng])
 
         if (routePoints.length > 1) {
@@ -263,37 +254,42 @@ export function GPXViewerProvider({ children }: PropsWithChildren) {
     const map = mapInstanceRef.current
     if (!map) return
     if (userMarkerRef.current) map.setView(userMarkerRef.current.getLatLng(), 15, { animate: true })
-    else if (routeLayerRef.current) map.fitBounds(routeLayerRef.current.getBounds(), { padding: [40, 40] })
+    else if (routeLayerRef.current)
+      map.fitBounds(routeLayerRef.current.getBounds(), { padding: [40, 40] })
   }, [])
 
-  const value = useMemo<GPXViewerContextValue>(() => ({
-    mapRef,
-    routePoints,
-    totalDist,
-    stats,
-    isTracking,
-    isOffRoute,
-    gpsStatus,
-    fileName,
-    handleFile,
-    startGPS,
-    stopGPS,
-    centerMap,
-    reset,
-  }), [
-    routePoints,
-    totalDist,
-    stats,
-    isTracking,
-    isOffRoute,
-    gpsStatus,
-    fileName,
-    handleFile,
-    startGPS,
-    stopGPS,
-    centerMap,
-    reset,
-  ])
+  const value = useMemo<GPXViewerContextValue>(
+    () => ({
+      mapRef,
+      mapInstanceRef,
+      routePoints,
+      totalDist,
+      stats,
+      isTracking,
+      isOffRoute,
+      gpsStatus,
+      fileName,
+      handleFile,
+      startGPS,
+      stopGPS,
+      centerMap,
+      reset,
+    }),
+    [
+      routePoints,
+      totalDist,
+      stats,
+      isTracking,
+      isOffRoute,
+      gpsStatus,
+      fileName,
+      handleFile,
+      startGPS,
+      stopGPS,
+      centerMap,
+      reset,
+    ],
+  )
 
   return <GPXViewerContext.Provider value={value}>{children}</GPXViewerContext.Provider>
 }
