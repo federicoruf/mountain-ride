@@ -30,10 +30,7 @@ export default function ElevationProfile() {
       <h3 className={styles.title}>Perfil de Elevación</h3>
       <div className={styles.chartWrapper}>
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart
-            data={elevationData}
-            margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
-          >
+          <AreaChart data={elevationData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="colorEle" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#d84315" stopOpacity={0.4} />
@@ -70,7 +67,7 @@ export default function ElevationProfile() {
                 color: '#e8e4dc',
                 borderRadius: '4px',
                 padding: '8px 12px',
-                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.5)'
+                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.5)',
               }}
               itemStyle={{ color: '#d84315', fontWeight: 600 }}
               labelStyle={{ color: '#8a8680', marginBottom: '4px', fontSize: '12px' }}

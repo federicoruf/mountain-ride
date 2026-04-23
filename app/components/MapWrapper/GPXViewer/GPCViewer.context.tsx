@@ -171,7 +171,8 @@ export function GPXViewerProvider({ children }: PropsWithChildren) {
 
         let cumulativeDist = 0
         const elData = pts.map((pt, i) => {
-          if (i > 0) cumulativeDist += haversineKm(pts[i - 1], pt)
+          // define haversineKm function
+          if (i > 0) cumulativeDist += haversine(pts[i - 1], pt)
           return {
             distance: parseFloat(cumulativeDist.toFixed(2)),
             elevation: pt.ele,
