@@ -1,0 +1,42 @@
+import type { RoutePoint } from './RoutePoint.entity'
+
+export function haversineKm(a: RoutePoint, b: RoutePoint): number {
+  const R = 6371
+  const dLat = ((b.lat - a.lat) * Math.PI) / 180
+  const dLng = ((b.lng - a.lng) * Math.PI) / 180
+  const x =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((a.lat * Math.PI) / 180) * Math.cos((b.lat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2
+  return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x))
+}
+
+export function totalDistanceKm(points: RoutePoint[]): number {
+  return points.reduce((acc, pt, i) => (i === 0 ? 0 : acc + haversineKm(points[i - 1], pt)), 0)
+}
+
+// Note: This keeps the same equirectangular-ish approximation the UI used before
+// (treating lat/lng as x/y) so behavior doesn't change during migration.
+export function distancePointToSegmentMeters(p: RoutePoint, a: RoutePoint, b: RoutePoint): number {
+  const dx = b.lat - a.lat
+  const dy = b.lng - a.lng
+  if (dx === 0 && dy === 0) return haversineKm(p, a) * 1000
+  let t = ((p.lat - a.lat) * dx + (p.lng - a.lng) * dy) / (dx * dx + dy * dy)
+  t = Math.max(0, Math.min(1, t))
+  return haversineKm(p, { lat: a.lat + t * dx, lng: a.lng + t * dy, ele: 0 }) * 1000
+}
+
+export function nearestSegment(
+  pos: RoutePoint,
+  points: RoutePoint[],
+): { idx: number; distMeters: number } {
+  let minD = Infinity
+  let idx = 0
+  for (let i = 0; i < points.length - 1; i++) {
+    const d = distancePointToSegmentMeters(pos, points[i], points[i + 1])
+    if (d < minD) {
+      minD = d
+      idx = i
+    }
+  }
+  return { idx, distMeters: minD }
+}

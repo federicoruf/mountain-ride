@@ -1,4 +1,4 @@
-import styles from '../GPXViewer.module.css'
+import styles from './Progress.module.css'
 import { useGPXViewer } from '../GPCViewer.context'
 
 export default function Progress() {

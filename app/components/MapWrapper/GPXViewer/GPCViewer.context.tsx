@@ -11,7 +11,12 @@ import {
 } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import type { GpsStatus, RoutePoint, Stats } from '../../../types'
+import { totalDistanceKm } from '@/core/domain/route/geo'
+import { updateRouteTracking } from '@/core/application/usecases/updateRouteTracking'
+import { RoutePoint } from '@/core/domain/route/RoutePoint.entity'
+import { Stats } from '@/core/domain/route/Stats.vo'
+import { GpsStatus } from '@/core/domain/route/GpsStatus.vo'
+import { parseGPX } from '@/core/domain/route/gpxParser'
 
 type LeafletIconDefaultPrototype = {
   _getIconUrl?: unknown
@@ -72,51 +77,7 @@ export function GPXViewerProvider({ children }: PropsWithChildren) {
   const [gpsStatus, setGpsStatus] = useState<GpsStatus>('inactive')
   const [fileName, setFileName] = useState<string | null>(null)
 
-  const haversine = useCallback((a: RoutePoint, b: RoutePoint): number => {
-    const R = 6371
-    const dLat = ((b.lat - a.lat) * Math.PI) / 180
-    const dLng = ((b.lng - a.lng) * Math.PI) / 180
-    const x =
-      Math.sin(dLat / 2) ** 2 +
-      Math.cos((a.lat * Math.PI) / 180) *
-        Math.cos((b.lat * Math.PI) / 180) *
-        Math.sin(dLng / 2) ** 2
-    return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x))
-  }, [])
-
-  const calcTotalDist = useCallback(
-    (pts: RoutePoint[]) =>
-      pts.reduce((acc, pt, i) => (i === 0 ? 0 : acc + haversine(pts[i - 1], pt)), 0),
-    [haversine],
-  )
-
-  const distToSegment = useCallback(
-    (p: RoutePoint, a: RoutePoint, b: RoutePoint): number => {
-      const dx = b.lat - a.lat
-      const dy = b.lng - a.lng
-      if (dx === 0 && dy === 0) return haversine(p, a) * 1000
-      let t = ((p.lat - a.lat) * dx + (p.lng - a.lng) * dy) / (dx * dx + dy * dy)
-      t = Math.max(0, Math.min(1, t))
-      return haversine(p, { lat: a.lat + t * dx, lng: a.lng + t * dy, ele: 0 }) * 1000
-    },
-    [haversine],
-  )
-
-  const nearestSegment = useCallback(
-    (pos: RoutePoint, pts: RoutePoint[]) => {
-      let minD = Infinity
-      let idx = 0
-      for (let i = 0; i < pts.length - 1; i++) {
-        const d = distToSegment(pos, pts[i], pts[i + 1])
-        if (d < minD) {
-          minD = d
-          idx = i
-        }
-      }
-      return { idx, dist: minD }
-    },
-    [distToSegment],
-  )
+  const calcTotalDist = useCallback((pts: RoutePoint[]) => totalDistanceKm(pts), [])
 
   const stopGPS = useCallback(() => {
     if (watchIdRef.current !== null) navigator.geolocation.clearWatch(watchIdRef.current)
@@ -152,31 +113,18 @@ export function GPXViewerProvider({ children }: PropsWithChildren) {
     (file: File) => {
       const reader = new FileReader()
       reader.onload = (ev) => {
-        const parser = new DOMParser()
-        const xml = parser.parseFromString(ev.target?.result as string, 'text/xml')
-        const trkpts = xml.querySelectorAll('trkpt')
-        if (!trkpts.length) {
+        const pts = parseGPX(ev.target?.result as string)
+        if (!pts.length) {
           alert('No se encontraron puntos de track en el archivo GPX.')
           return
         }
-
-        const pts: RoutePoint[] = Array.from(trkpts).map((pt) => ({
-          lat: parseFloat(pt.getAttribute('lat')!),
-          lng: parseFloat(pt.getAttribute('lon')!),
-          ele: parseFloat(pt.querySelector('ele')?.textContent || '0'),
-        }))
-
         const map = mapInstanceRef.current
         if (!map) return
 
         if (routeLayerRef.current) map.removeLayer(routeLayerRef.current)
         routeLayerRef.current = L.polyline(
           pts.map((p) => [p.lat, p.lng]),
-          {
-            color: '#D84315',
-            weight: 3,
-            opacity: 1,
-          },
+          { color: '#D84315', weight: 3, opacity: 1 },
         ).addTo(map)
         map.fitBounds(routeLayerRef.current.getBounds(), { padding: [40, 40] })
 
@@ -228,16 +176,19 @@ export function GPXViewerProvider({ children }: PropsWithChildren) {
         else userMarkerRef.current.setLatLng([lat, lng])
 
         if (routePoints.length > 1) {
-          const { idx, dist } = nearestSegment(userPos, routePoints)
-          const traveled = calcTotalDist(routePoints.slice(0, idx + 1))
-          const progress = Math.min(100, (traveled / totalDist) * 100)
+          const update = updateRouteTracking({
+            routePoints,
+            totalDistKm: totalDist,
+            userPos,
+            offRouteThresholdMeters: 50,
+          })
           setStats((s) => ({
             ...s,
-            dist: parseFloat(traveled.toFixed(1)),
-            remain: parseFloat(Math.max(0, totalDist - traveled).toFixed(1)),
-            progress: parseFloat(progress.toFixed(1)),
+            dist: update.traveledKm,
+            remain: update.remainKm,
+            progress: update.progressPct,
           }))
-          setIsOffRoute(dist > 50)
+          setIsOffRoute(update.isOffRoute)
         }
       },
       (err) => {
@@ -248,7 +199,7 @@ export function GPXViewerProvider({ children }: PropsWithChildren) {
     )
     watchIdRef.current = id
     setIsTracking(true)
-  }, [calcTotalDist, nearestSegment, routePoints, totalDist])
+  }, [calcTotalDist, routePoints, totalDist])
 
   const centerMap = useCallback(() => {
     const map = mapInstanceRef.current
