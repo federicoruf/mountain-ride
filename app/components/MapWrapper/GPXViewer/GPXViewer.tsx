@@ -10,6 +10,7 @@ import Dropzone from './Dropzone/Dropzone'
 import Progress from './Progress/Progress'
 import Stats from './Stats/Stats'
 import Controllers from './Controllers/Controllers'
+import ElevationProfile from './ElevationProfile/ElevationProfile'
 
 function GPXViewerContent() {
   const { mapRef, mapInstanceRef, gpsStatus } = useGPXViewer()
@@ -55,6 +56,7 @@ function GPXViewerContent() {
       <div ref={mapRef} className={styles.mapContainer}></div>
       <Progress />
       <Stats />
+      <ElevationProfile />
       <Controllers />
     </div>
   )

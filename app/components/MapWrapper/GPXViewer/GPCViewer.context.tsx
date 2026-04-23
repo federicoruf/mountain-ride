@@ -29,6 +29,7 @@ export type GPXViewerContextValue = {
   mapRef: React.RefObject<HTMLDivElement | null>
   mapInstanceRef: React.RefObject<L.Map | null>
   routePoints: RoutePoint[]
+  elevationData: { distance: number; elevation: number }[]
   totalDist: number
   stats: Stats
   isTracking: boolean
@@ -59,6 +60,7 @@ export function GPXViewerProvider({ children }: PropsWithChildren) {
   const watchIdRef = useRef<number | null>(null)
 
   const [routePoints, setRoutePoints] = useState<RoutePoint[]>([])
+  const [elevationData, setElevationData] = useState<{ distance: number; elevation: number }[]>([])
   const [totalDist, setTotalDist] = useState(0)
   const [stats, setStats] = useState<Stats>({
     alt: null,
@@ -140,6 +142,7 @@ export function GPXViewerProvider({ children }: PropsWithChildren) {
       map.setView([40.416775, -3.70379], 6)
     }
     setRoutePoints([])
+    setElevationData([])
     setTotalDist(0)
     setFileName(null)
     setStats({ alt: null, speed: null, dist: 0, remain: 0, progress: 0 })
@@ -166,6 +169,15 @@ export function GPXViewerProvider({ children }: PropsWithChildren) {
           ele: parseFloat(pt.querySelector('ele')?.textContent || '0'),
         }))
 
+        let cumulativeDist = 0
+        const elData = pts.map((pt, i) => {
+          if (i > 0) cumulativeDist += haversineKm(pts[i - 1], pt)
+          return {
+            distance: parseFloat(cumulativeDist.toFixed(2)),
+            elevation: pt.ele,
+          }
+        })
+
         const map = mapInstanceRef.current
         if (!map) return
 
@@ -182,6 +194,7 @@ export function GPXViewerProvider({ children }: PropsWithChildren) {
 
         const dist = calcTotalDist(pts)
         setRoutePoints(pts)
+        setElevationData(elData)
         setTotalDist(dist)
         setFileName(file.name)
         setStats((s) => ({
@@ -263,6 +276,7 @@ export function GPXViewerProvider({ children }: PropsWithChildren) {
       mapRef,
       mapInstanceRef,
       routePoints,
+      elevationData,
       totalDist,
       stats,
       isTracking,
@@ -277,6 +291,7 @@ export function GPXViewerProvider({ children }: PropsWithChildren) {
     }),
     [
       routePoints,
+      elevationData,
       totalDist,
       stats,
       isTracking,
