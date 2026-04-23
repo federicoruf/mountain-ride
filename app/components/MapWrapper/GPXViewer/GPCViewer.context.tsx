@@ -11,9 +11,12 @@ import {
 } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import type { GpsStatus, RoutePoint, Stats } from '../../../types'
 import { totalDistanceKm } from '@/core/domain/route/geo'
 import { updateRouteTracking } from '@/core/application/usecases/updateRouteTracking'
+import { RoutePoint } from '@/core/domain/route/RoutePoint.entity'
+import { Stats } from '@/core/domain/route/Stats.vo'
+import { GpsStatus } from '@/core/domain/route/GpsStatus.vo'
+import { parseGPX } from '@/core/domain/route/gpxParser'
 
 type LeafletIconDefaultPrototype = {
   _getIconUrl?: unknown

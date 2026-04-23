@@ -3,4 +3,3 @@ export interface RoutePoint {
   lng: number
   ele: number
 }
-

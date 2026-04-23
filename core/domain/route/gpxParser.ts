@@ -1,4 +1,3 @@
-// core/domain/route/gpxParser.ts
 import type { RoutePoint } from './RoutePoint.entity'
 
 export function parseGPX(xmlString: string): RoutePoint[] {
