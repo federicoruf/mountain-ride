@@ -1,7 +1,9 @@
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+
+import { GpsStatus } from '@/core/domain/route/GpsStatus.vo'
 import { GPS_COLORS, GPS_LABELS } from '@/app/constants'
 import styles from './TopNav.module.css'
-import { usePathname } from 'next/navigation'
-import { GpsStatus } from '@/core/domain/route/GpsStatus.vo'
 
 type TopNavProps = {
   gpsStatus?: GpsStatus
@@ -16,19 +18,26 @@ export default function TopNav({ gpsStatus }: TopNavProps) {
         <span className={styles.wordmark}>
           GPX<span className={styles.accent}>/</span>GUIDE
         </span>
-        {activePage === '/' && gpsStatus &&
+        {activePage === '/' && gpsStatus && (
           <div className={styles.gpsPill}>
             <span className={styles.gpsDot} style={{ background: GPS_COLORS[gpsStatus] }} />
             {GPS_LABELS[gpsStatus]}
-          </div>}
+          </div>
+        )}
       </div>
       <div className={styles.navLinks}>
-        <a href="/" className={`${styles.navBtn} ${activePage === '/' ? styles.navBtnActive : ''}`}>
+        <Link
+          href="/"
+          className={`${styles.navBtn} ${activePage === '/' ? styles.navBtnActive : ''}`}
+        >
           navegar
-        </a>
-        <a href="/create" className={`${styles.navBtn} ${activePage === '/create' ? styles.navBtnActive : ''}`}>
+        </Link>
+        <Link
+          href="/create"
+          className={`${styles.navBtn} ${activePage === '/create' ? styles.navBtnActive : ''}`}
+        >
           crear ruta
-        </a>
+        </Link>
       </div>
     </div>
   )

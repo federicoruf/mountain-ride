@@ -13,7 +13,6 @@ export default function WaypointMenu() {
       <div className={styles.menu}>
         <p className={styles.title}>añadir punto como...</p>
         <div className={styles.options}>
-
           <button className={styles.optionBtn} onClick={() => confirmPendingPoint('waypoint')}>
             <span className={styles.optionIcon}>◆</span>
             <div>

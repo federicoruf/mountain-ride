@@ -17,8 +17,8 @@ export default function Map() {
   useEffect(() => {
     if (!mapRef.current) return
     if (mapInstanceRef.current) {
-      ; (mapInstanceRef.current as L.Map).remove()
-        ; (mapInstanceRef as React.MutableRefObject<unknown>).current = null
+      ;(mapInstanceRef.current as L.Map).remove()
+      ;(mapInstanceRef as React.MutableRefObject<unknown>).current = null
     }
 
     const map = L.map(mapRef.current, { zoomControl: false }).setView([40.416775, -3.70379], 6)
@@ -27,7 +27,7 @@ export default function Map() {
       maxZoom: 19,
     }).addTo(map)
     L.control.zoom({ position: 'bottomright' }).addTo(map)
-      ; (mapInstanceRef as React.MutableRefObject<unknown>).current = map
+    ;(mapInstanceRef as React.MutableRefObject<unknown>).current = map
 
     map.on('click', (e: L.LeafletMouseEvent) => {
       const newPoint = { lat: e.latlng.lat, lng: e.latlng.lng, ele: 0 }
@@ -44,7 +44,7 @@ export default function Map() {
     return () => {
       observer.disconnect()
       map.remove()
-        ; (mapInstanceRef as React.MutableRefObject<unknown>).current = null
+      ;(mapInstanceRef as React.MutableRefObject<unknown>).current = null
     }
   }, [])
 
