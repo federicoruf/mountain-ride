@@ -1,0 +1,77 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.leftSection {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wordmark {
+  font-family: var(--font-barlow-condensed), monospace;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e8e4dc;
+}
+
+.accent {
+  color: #d84315;
+}
+
+.navLinks {
+  display: flex;
+  gap: 6px;
+}
+
+.navBtn {
+  font-family: var(--font-barlow-condensed), monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  padding: 5px 14px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: 0.5px solid #2e2d2b;
+  background: transparent;
+  color: #8a8680;
+  text-decoration: none;
+}
+
+.navBtn:hover {
+  color: #e8e4dc;
+  background: #1e1f21;
+}
+
+.navBtnActive {
+  background: #d84315;
+  color: #fff;
+  border-color: #d84315;
+}
+
+.gpsPill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-barlow-condensed), monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #8a8680;
+  border: 0.5px solid #2e2d2b;
+  padding: 5px 12px;
+  text-transform: uppercase;
+}
+
+.gpsDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}

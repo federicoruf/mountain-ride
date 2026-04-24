@@ -4,12 +4,12 @@
 import { useEffect } from 'react'
 import L from 'leaflet'
 import styles from './GPXViewer.module.css'
-import { GPS_LABELS, GPS_COLORS } from '../../../constants'
 import { GPXViewerProvider, useGPXViewer } from './GPCViewer.context'
 import Dropzone from './Dropzone/Dropzone'
 import Progress from './Progress/Progress'
 import Stats from './Stats/Stats'
 import Controllers from './Controllers/Controllers'
+import TopNav from '../../shared/TopNav/TopNav'
 
 function GPXViewerContent() {
   const { mapRef, mapInstanceRef, gpsStatus } = useGPXViewer()
@@ -42,13 +42,7 @@ function GPXViewerContent() {
   return (
     <div className={styles.wrapper}>
       <div className={styles.topbar}>
-        <span className={styles.wordmark}>
-          GPX<span className={styles.wordmarkAccent}>/</span>GUIDE
-        </span>
-        <div className={styles.gpsPill}>
-          <span className={styles.gpsDot} style={{ background: GPS_COLORS[gpsStatus] }} />
-          {GPS_LABELS[gpsStatus]}
-        </div>
+        <TopNav gpsStatus={gpsStatus} />
       </div>
 
       <Dropzone />
