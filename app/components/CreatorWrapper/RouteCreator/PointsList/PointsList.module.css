@@ -1,0 +1,70 @@
+.container {
+  border: 0.5px solid #2e2d2b;
+  background: #161719;
+  margin-bottom: 1rem;
+}
+
+.header {
+  font-family: var(--font-barlow-condensed), monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #8a8680;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  border-bottom: 0.5px solid #2e2d2b;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 0.5px solid #2e2d2b;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.idx {
+  font-family: var(--font-barlow-condensed), monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #8a8680;
+  min-width: 20px;
+}
+
+.idxAccent {
+  color: #d84315;
+}
+
+.coords {
+  font-family: var(--font-barlow-condensed), monospace;
+  font-size: 12px;
+  color: #e8e4dc;
+  flex: 1;
+}
+
+.dist {
+  font-family: var(--font-barlow-condensed), monospace;
+  font-size: 11px;
+  color: #8a8680;
+  white-space: nowrap;
+}
+
+.del {
+  font-family: var(--font-barlow-condensed), monospace;
+  font-size: 13px;
+  color: #8a8680;
+  background: transparent;
+  border: 0.5px solid #2e2d2b;
+  padding: 2px 8px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.del:hover {
+  color: #e8e4dc;
+  border-color: #8a8680;
+}
