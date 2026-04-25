@@ -1,10 +1,17 @@
 'use client'
 
-import { useRouteCreator } from '../RouteCreator.context'
+import { useRouteCreatorStore } from '@/app/store/useRouteCreator.store'
+import { useShallow } from 'zustand/shallow'
 import styles from './WaypointMenu.module.css'
 
 export default function WaypointMenu() {
-  const { pendingPoint, confirmPendingPoint, cancelPendingPoint } = useRouteCreator()
+  const { pendingPoint, confirmPendingPoint, cancelPendingPoint } = useRouteCreatorStore(
+    useShallow((state) => ({
+      pendingPoint: state.pendingPoint,
+      confirmPendingPoint: state.confirmPendingPoint,
+      cancelPendingPoint: state.cancelPendingPoint,
+    })),
+  )
 
   if (!pendingPoint) return null
 

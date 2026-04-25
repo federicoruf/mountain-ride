@@ -1,5 +1,5 @@
 import styles from './Stats.module.css'
-import { useGPXViewer } from '../GPCViewer.context'
+import { useGPXViewerStore } from '@/app/store/useGPXViewer.store'
 
 type StatOption = {
   label: string
@@ -8,7 +8,7 @@ type StatOption = {
 }
 
 export default function Stats() {
-  const { stats } = useGPXViewer()
+  const stats = useGPXViewerStore((state) => state.stats)
 
   const options: StatOption[] = [
     { label: 'altitud', value: stats.alt ?? '—', unit: 'm' },

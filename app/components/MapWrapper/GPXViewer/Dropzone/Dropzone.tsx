@@ -1,8 +1,16 @@
-import { useGPXViewer } from '@/app/components/MapWrapper/GPXViewer/GPCViewer.context'
 import styles from './Dropzone.module.css'
+import { useGPXViewerStore } from '@/app/store/useGPXViewer.store'
+import { useShallow } from 'zustand/shallow'
 
 export default function Dropzone() {
-  const { handleFile, fileName, routePoints, totalDist } = useGPXViewer()
+  const { handleFile, fileName, routePoints, totalDist } = useGPXViewerStore(
+    useShallow((state) => ({
+      handleFile: state.handleFile,
+      fileName: state.fileName,
+      routePoints: state.routePoints,
+      totalDist: state.totalDist,
+    })),
+  )
 
   return (
     <div

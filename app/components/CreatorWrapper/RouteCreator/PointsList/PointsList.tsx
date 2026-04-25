@@ -1,11 +1,17 @@
 'use client'
 
-import { useRouteCreator } from '../RouteCreator.context'
+import { useRouteCreatorStore } from '@/app/store/useRouteCreator.store'
+import { useShallow } from 'zustand/shallow'
 import styles from './PointsList.module.css'
 import { haversineKm } from '@/core/domain/route/geo'
 
 export default function PointsList() {
-  const { points, removePoint } = useRouteCreator()
+  const { points, removePoint } = useRouteCreatorStore(
+    useShallow((state) => ({
+      points: state.points,
+      removePoint: state.removePoint,
+    })),
+  )
 
   if (points.length === 0) return null
 
