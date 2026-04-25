@@ -9,36 +9,36 @@ const points: RoutePoint[] = [
 ]
 
 describe('exportToGPX', () => {
-  it('genera un string XML válido', () => {
+  it('generates a valid XML string', () => {
     const xml = exportToGPX(points)
     expect(xml).toContain('<?xml version="1.0"')
     expect(xml).toContain('<gpx')
     expect(xml).toContain('</gpx>')
   })
 
-  it('incluye todos los puntos como trkpt', () => {
+  it('includes all points as trkpt', () => {
     const xml = exportToGPX(points)
     const matches = xml.match(/<trkpt/g)
     expect(matches).toHaveLength(3)
   })
 
-  it('incluye las coordenadas correctas', () => {
+  it('includes correct coordinates', () => {
     const xml = exportToGPX(points)
     expect(xml).toContain('lat="40.416800"')
     expect(xml).toContain('lon="-3.703800"')
   })
 
-  it('incluye la elevación correcta', () => {
+  it('includes correct elevation', () => {
     const xml = exportToGPX(points)
     expect(xml).toContain('<ele>650.0</ele>')
   })
 
-  it('incluye el nombre de la ruta', () => {
+  it('includes route name', () => {
     const xml = exportToGPX(points, 'Mi Ruta Test')
     expect(xml).toContain('<name>Mi Ruta Test</name>')
   })
 
-  it('usa nombre por defecto si no se pasa', () => {
+  it('uses default name if none is provided', () => {
     const xml = exportToGPX(points)
     expect(xml).toContain('<name>Mi Ruta</name>')
   })

@@ -34,34 +34,34 @@ const emptyGPX = `<?xml version="1.0" encoding="UTF-8"?>
 </gpx>`
 
 describe('parseGPX', () => {
-  it('parsea correctamente un GPX válido', () => {
+  it('correctly parses a valid GPX', () => {
     const points = parseGPX(validGPX)
     expect(points).toHaveLength(3)
   })
 
-  it('extrae lat y lng correctamente', () => {
+  it('correctly extracts lat and lng', () => {
     const points = parseGPX(validGPX)
     expect(points[0].lat).toBeCloseTo(40.4168, 4)
     expect(points[0].lng).toBeCloseTo(-3.7038, 4)
   })
 
-  it('extrae la elevación correctamente', () => {
+  it('correctly extracts elevation', () => {
     const points = parseGPX(validGPX)
     expect(points[0].ele).toBe(650)
     expect(points[1].ele).toBe(12)
   })
 
-  it('devuelve ele 0 cuando no hay etiqueta ele', () => {
+  it('returns ele 0 when there is no ele tag', () => {
     const points = parseGPX(gpxWithoutEle)
     expect(points[0].ele).toBe(0)
   })
 
-  it('devuelve array vacío si no hay trkpt', () => {
+  it('returns empty array if there are no trkpt tags', () => {
     const points = parseGPX(emptyGPX)
     expect(points).toHaveLength(0)
   })
 
-  it('devuelve array vacío con string vacío', () => {
+  it('returns empty array with empty string', () => {
     const points = parseGPX('')
     expect(points).toHaveLength(0)
   })

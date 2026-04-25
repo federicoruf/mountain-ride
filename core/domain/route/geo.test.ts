@@ -7,31 +7,31 @@ const barcelona: RoutePoint = { lat: 41.3851, lng: 2.1734, ele: 0 }
 const zaragoza: RoutePoint = { lat: 41.6488, lng: -0.8891, ele: 0 }
 
 describe('haversineKm', () => {
-  it('devuelve 0 cuando los dos puntos son iguales', () => {
+  it('returns 0 when both points are equal', () => {
     expect(haversineKm(madrid, madrid)).toBe(0)
   })
 
-  it('calcula la distancia Madrid-Barcelona aproximadamente 505km', () => {
+  it('calculates Madrid-Barcelona distance to be approximately 505km', () => {
     const dist = haversineKm(madrid, barcelona)
     expect(dist).toBeGreaterThan(500)
     expect(dist).toBeLessThan(510)
   })
 
-  it('es simétrica — A→B igual que B→A', () => {
+  it('is symmetric — A→B is equal to B→A', () => {
     expect(haversineKm(madrid, barcelona)).toBeCloseTo(haversineKm(barcelona, madrid), 5)
   })
 })
 
 describe('totalDistanceKm', () => {
-  it('devuelve 0 con array vacío', () => {
+  it('returns 0 with an empty array', () => {
     expect(totalDistanceKm([])).toBe(0)
   })
 
-  it('devuelve 0 con un solo punto', () => {
+  it('returns 0 with a single point', () => {
     expect(totalDistanceKm([madrid])).toBe(0)
   })
 
-  it('calcula la distancia total de una ruta de 3 puntos', () => {
+  it('calculates total distance of a 3-point route', () => {
     const dist = totalDistanceKm([madrid, zaragoza, barcelona])
     const expected = haversineKm(madrid, zaragoza) + haversineKm(zaragoza, barcelona)
     expect(dist).toBeCloseTo(expected, 5)
@@ -39,7 +39,7 @@ describe('totalDistanceKm', () => {
 })
 
 describe('distancePointToSegmentMeters', () => {
-  it('devuelve 0 cuando el punto está en el segmento', () => {
+  it('returns 0 when the point is on the segment', () => {
     const mid: RoutePoint = {
       lat: (madrid.lat + barcelona.lat) / 2,
       lng: (madrid.lng + barcelona.lng) / 2,
@@ -49,12 +49,12 @@ describe('distancePointToSegmentMeters', () => {
     expect(dist).toBeLessThan(100)
   })
 
-  it('devuelve distancia positiva cuando el punto está fuera del segmento', () => {
+  it('returns a positive distance when the point is outside the segment', () => {
     const dist = distancePointToSegmentMeters(zaragoza, madrid, barcelona)
     expect(dist).toBeGreaterThan(0)
   })
 
-  it('maneja segmento de longitud cero', () => {
+  it('handles zero-length segment', () => {
     const dist = distancePointToSegmentMeters(barcelona, madrid, madrid)
     expect(dist).toBeGreaterThan(0)
   })
@@ -63,13 +63,13 @@ describe('distancePointToSegmentMeters', () => {
 describe('nearestSegment', () => {
   const route: RoutePoint[] = [madrid, zaragoza, barcelona]
 
-  it('encuentra el segmento más cercano', () => {
+  it('finds the nearest segment', () => {
     const nearMadridZaragoza: RoutePoint = { lat: 41.0, lng: -2.0, ele: 0 }
     const { idx } = nearestSegment(nearMadridZaragoza, route)
     expect(idx).toBe(0)
   })
 
-  it('devuelve distancia positiva', () => {
+  it('returns a positive distance', () => {
     const { distMeters } = nearestSegment(zaragoza, [madrid, barcelona])
     expect(distMeters).toBeGreaterThan(0)
   })
