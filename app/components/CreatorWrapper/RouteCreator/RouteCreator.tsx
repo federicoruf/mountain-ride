@@ -1,6 +1,5 @@
 'use client'
 
-import { RouteCreatorProvider } from './RouteCreator.context'
 import Map from './Map/Map'
 import Toolbar from './Toolbar/Toolbar'
 import PointsList from './PointsList/PointsList'
