@@ -26,7 +26,7 @@ import TopNav from '../../shared/TopNav/TopNav'
 
 export default function GPXViewer() {
   const mapRef = useRef<HTMLDivElement>(null)
-  
+
   const gpsStatus = useGPXViewerStore((state) => state.gpsStatus)
   const setMapInstance = useGPXViewerStore((state) => state.setMapInstance)
 
@@ -39,7 +39,7 @@ export default function GPXViewer() {
       maxZoom: 19,
     }).addTo(map)
     L.control.zoom({ position: 'bottomright' }).addTo(map)
-    
+
     setMapInstance(map)
 
     const observer = new ResizeObserver(() => map.invalidateSize())

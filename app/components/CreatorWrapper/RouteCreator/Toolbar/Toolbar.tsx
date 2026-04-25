@@ -5,9 +5,14 @@ import { useShallow } from 'zustand/shallow'
 import styles from './Toolbar.module.css'
 
 export default function Toolbar() {
-  const { points, undo, clear, exportGPX } = useRouteCreatorStore(useShallow(state => ({
-    points: state.points, undo: state.undo, clear: state.clear, exportGPX: state.exportGPX
-  })))
+  const { points, undo, clear, exportGPX } = useRouteCreatorStore(
+    useShallow((state) => ({
+      points: state.points,
+      undo: state.undo,
+      clear: state.clear,
+      exportGPX: state.exportGPX,
+    })),
+  )
 
   return (
     <div className={styles.toolbar}>

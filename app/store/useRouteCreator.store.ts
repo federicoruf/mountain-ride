@@ -87,7 +87,7 @@ export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
   addPoint: (point, mode) => {
     // get() lee el estado actual antes de modificarlo
     const { points: currentPoints, history: currentHistory, mapInstance } = get()
-    
+
     // Calculamos los nuevos puntos usando tu caso de uso
     const { points: newPoints, totalDistKm: newDist } = buildRoute(currentPoints, point, mode)
 
@@ -115,7 +115,7 @@ export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
 
   removePoint: (index) => {
     const { points: currentPoints, history: currentHistory, mapInstance } = get()
-    
+
     const newPoints = currentPoints.filter((_, i) => i !== index)
     redrawRouteOnMap(newPoints, mapInstance)
 
@@ -128,12 +128,12 @@ export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
 
   undo: () => {
     const { history: currentHistory, mapInstance } = get()
-    
+
     if (currentHistory.length === 0) return
 
     // Obtenemos el último estado del historial
     const prevPoints = currentHistory[currentHistory.length - 1]
-    
+
     redrawRouteOnMap(prevPoints, mapInstance)
 
     set({
@@ -145,7 +145,7 @@ export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
 
   clear: () => {
     const { points: currentPoints, history: currentHistory, mapInstance } = get()
-    
+
     redrawRouteOnMap([], mapInstance)
 
     set({

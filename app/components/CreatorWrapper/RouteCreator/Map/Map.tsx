@@ -9,13 +9,15 @@ import { useShallow } from 'zustand/shallow'
 
 export default function Map() {
   const mapRef = useRef<HTMLDivElement>(null)
-  
-  const { points, addPoint, setPendingPoint, setMapInstance } = useRouteCreatorStore(useShallow(state => ({
-    points: state.points,
-    addPoint: state.addPoint,
-    setPendingPoint: state.setPendingPoint,
-    setMapInstance: state.setMapInstance
-  })))
+
+  const { points, addPoint, setPendingPoint, setMapInstance } = useRouteCreatorStore(
+    useShallow((state) => ({
+      points: state.points,
+      addPoint: state.addPoint,
+      setPendingPoint: state.setPendingPoint,
+      setMapInstance: state.setMapInstance,
+    })),
+  )
   const pointsRef = useRef(points)
 
   useEffect(() => {
@@ -31,7 +33,7 @@ export default function Map() {
       maxZoom: 19,
     }).addTo(map)
     L.control.zoom({ position: 'bottomright' }).addTo(map)
-    
+
     // Guardamos la instancia de Leaflet en Zustand
     setMapInstance(map)
 

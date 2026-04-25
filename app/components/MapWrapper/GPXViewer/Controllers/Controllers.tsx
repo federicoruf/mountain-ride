@@ -3,7 +3,6 @@ import styles from './Controllers.module.css'
 import { useShallow } from 'zustand/shallow'
 
 export default function Controllers() {
-
   const { isTracking, startGPS, stopGPS, centerMap, reset } = useGPXViewerStore(
     useShallow((state) => ({
       isTracking: state.isTracking,
@@ -11,7 +10,7 @@ export default function Controllers() {
       stopGPS: state.stopGPS,
       centerMap: state.centerMap,
       reset: state.reset,
-    }))
+    })),
   )
 
   return (

@@ -6,9 +6,12 @@ import styles from './PointsList.module.css'
 import { haversineKm } from '@/core/domain/route/geo'
 
 export default function PointsList() {
-  const { points, removePoint } = useRouteCreatorStore(useShallow(state => ({
-    points: state.points, removePoint: state.removePoint
-  })))
+  const { points, removePoint } = useRouteCreatorStore(
+    useShallow((state) => ({
+      points: state.points,
+      removePoint: state.removePoint,
+    })),
+  )
 
   if (points.length === 0) return null
 

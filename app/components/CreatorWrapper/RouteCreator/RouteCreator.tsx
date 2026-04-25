@@ -11,9 +11,12 @@ import { useRouteCreatorStore } from '@/app/store/useRouteCreator.store'
 import { useShallow } from 'zustand/shallow'
 
 function RouteCreatorContent() {
-  const { points, totalDistKm } = useRouteCreatorStore(useShallow(state => ({
-    points: state.points, totalDistKm: state.totalDistKm
-  })))
+  const { points, totalDistKm } = useRouteCreatorStore(
+    useShallow((state) => ({
+      points: state.points,
+      totalDistKm: state.totalDistKm,
+    })),
+  )
 
   return (
     <div className={styles.wrapper}>

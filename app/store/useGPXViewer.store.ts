@@ -119,7 +119,7 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
           remain: parseFloat(dist.toFixed(1)),
           dist: 0,
           progress: 0,
-        }
+        },
       }))
     }
     reader.readAsText(file)
@@ -146,7 +146,7 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
             ...state.stats,
             alt: altitude ? Math.round(altitude) : null,
             speed: speed ? parseFloat((speed * 3.6).toFixed(1)) : null,
-          }
+          },
         }))
 
         if (!mapInstance) return
@@ -183,7 +183,7 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
               remain: update.remainKm,
               progress: update.progressPct,
             },
-            isOffRoute: update.isOffRoute
+            isOffRoute: update.isOffRoute,
           }))
         }
       },

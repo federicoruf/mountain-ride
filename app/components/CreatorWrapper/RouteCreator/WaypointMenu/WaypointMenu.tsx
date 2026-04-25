@@ -5,9 +5,13 @@ import { useShallow } from 'zustand/shallow'
 import styles from './WaypointMenu.module.css'
 
 export default function WaypointMenu() {
-  const { pendingPoint, confirmPendingPoint, cancelPendingPoint } = useRouteCreatorStore(useShallow(state => ({
-    pendingPoint: state.pendingPoint, confirmPendingPoint: state.confirmPendingPoint, cancelPendingPoint: state.cancelPendingPoint
-  })))
+  const { pendingPoint, confirmPendingPoint, cancelPendingPoint } = useRouteCreatorStore(
+    useShallow((state) => ({
+      pendingPoint: state.pendingPoint,
+      confirmPendingPoint: state.confirmPendingPoint,
+      cancelPendingPoint: state.cancelPendingPoint,
+    })),
+  )
 
   if (!pendingPoint) return null
 

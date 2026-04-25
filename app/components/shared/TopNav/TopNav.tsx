@@ -10,7 +10,6 @@ type TopNavProps = {
 }
 
 export default function TopNav({ gpsStatus }: TopNavProps) {
-
   const activePage = usePathname()
 
   return (

@@ -5,8 +5,11 @@ import { useShallow } from 'zustand/shallow'
 export default function Dropzone() {
   const { handleFile, fileName, routePoints, totalDist } = useGPXViewerStore(
     useShallow((state) => ({
-      handleFile: state.handleFile, fileName: state.fileName, routePoints: state.routePoints, totalDist: state.totalDist
-    }))
+      handleFile: state.handleFile,
+      fileName: state.fileName,
+      routePoints: state.routePoints,
+      totalDist: state.totalDist,
+    })),
   )
 
   return (
