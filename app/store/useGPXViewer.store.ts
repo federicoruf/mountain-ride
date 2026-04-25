@@ -1,0 +1,211 @@
+import { create } from 'zustand'
+import L from 'leaflet'
+import { RoutePoint } from '@/core/domain/route/RoutePoint.entity'
+import { Stats } from '@/core/domain/route/Stats.vo'
+import { GpsStatus } from '@/core/domain/route/GpsStatus.vo'
+import { totalDistanceKm } from '@/core/domain/route/geo'
+import { updateRouteTracking } from '@/core/application/usecases/updateRouteTracking'
+import { parseGPX } from '@/core/domain/route/gpxParser'
+
+// Variables fuera de React (reemplazan a los useRef)
+// Al estar aquí, podemos modificarlas sin causar re-renders en nuestra UI.
+let routeLayer: L.Polyline | null = null
+let userMarker: L.Marker | null = null
+let watchId: number | null = null
+
+// Definimos la estructura de nuestro Store
+interface GPXViewerState {
+  // Estado
+  routePoints: RoutePoint[]
+  totalDist: number
+  stats: Stats
+  isTracking: boolean
+  isOffRoute: boolean
+  gpsStatus: GpsStatus
+  fileName: string | null
+  mapInstance: L.Map | null // Guardamos la referencia al mapa para poder interactuar con él
+
+  // Acciones (las funciones que modifican el estado)
+  setMapInstance: (map: L.Map | null) => void
+  handleFile: (file: File) => void
+  startGPS: () => void
+  stopGPS: () => void
+  centerMap: () => void
+  reset: () => void
+}
+
+// Creamos el store con Zustand
+export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
+  // --- ESTADO INICIAL ---
+  routePoints: [],
+  totalDist: 0,
+  stats: { alt: null, speed: null, dist: 0, remain: 0, progress: 0 },
+  isTracking: false,
+  isOffRoute: false,
+  gpsStatus: 'inactive',
+  fileName: null,
+  mapInstance: null,
+
+  // --- ACCIONES ---
+
+  setMapInstance: (map) => {
+    set({ mapInstance: map })
+  },
+
+  stopGPS: () => {
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId)
+    watchId = null
+    set({ isTracking: false, gpsStatus: 'inactive' })
+  },
+
+  reset: () => {
+    const { stopGPS, mapInstance } = get()
+
+    stopGPS()
+
+    if (mapInstance) {
+      if (routeLayer) {
+        mapInstance.removeLayer(routeLayer)
+        routeLayer = null
+      }
+      if (userMarker) {
+        mapInstance.removeLayer(userMarker)
+        userMarker = null
+      }
+      mapInstance.setView([40.416775, -3.70379], 6)
+    }
+
+    set({
+      routePoints: [],
+      totalDist: 0,
+      fileName: null,
+      stats: { alt: null, speed: null, dist: 0, remain: 0, progress: 0 },
+      isOffRoute: false,
+    })
+
+    const input = document.getElementById('gpx-input') as HTMLInputElement | null
+    if (input) input.value = ''
+  },
+
+  handleFile: (file: File) => {
+    const reader = new FileReader()
+    reader.onload = (ev) => {
+      const pts = parseGPX(ev.target?.result as string)
+      if (!pts.length) {
+        alert('No se encontraron puntos de track en el archivo GPX.')
+        return
+      }
+
+      const { mapInstance } = get()
+      if (!mapInstance) return
+
+      // Lógica de Leaflet
+      if (routeLayer) mapInstance.removeLayer(routeLayer)
+      routeLayer = L.polyline(
+        pts.map((p) => [p.lat, p.lng]),
+        { color: '#D84315', weight: 3, opacity: 1 },
+      ).addTo(mapInstance)
+
+      mapInstance.fitBounds(routeLayer.getBounds(), { padding: [40, 40] })
+
+      const dist = totalDistanceKm(pts)
+
+      set((state) => ({
+        routePoints: pts,
+        totalDist: dist,
+        fileName: file.name,
+        stats: {
+          ...state.stats,
+          remain: parseFloat(dist.toFixed(1)),
+          dist: 0,
+          progress: 0,
+        }
+      }))
+    }
+    reader.readAsText(file)
+  },
+
+  startGPS: () => {
+    const { routePoints, totalDist, mapInstance } = get()
+
+    if (!navigator.geolocation) {
+      alert('Geolocalización no disponible.')
+      return
+    }
+
+    set({ gpsStatus: 'searching' })
+
+    const id = navigator.geolocation.watchPosition(
+      (pos) => {
+        const { latitude: lat, longitude: lng, altitude, speed } = pos.coords
+
+        // Actualizamos estado básico del GPS
+        set((state) => ({
+          gpsStatus: 'active',
+          stats: {
+            ...state.stats,
+            alt: altitude ? Math.round(altitude) : null,
+            speed: speed ? parseFloat((speed * 3.6).toFixed(1)) : null,
+          }
+        }))
+
+        if (!mapInstance) return
+
+        const userPos: RoutePoint = { lat, lng, ele: 0 }
+        const icon = L.divIcon({
+          className: '',
+          html: `<div style="width:14px;height:14px;background:#D84315;border:2px solid #e8e4dc;border-radius:50%"></div>`,
+          iconSize: [14, 14],
+          iconAnchor: [7, 7],
+        })
+
+        // Movemos o creamos el marcador en Leaflet
+        if (!userMarker) {
+          userMarker = L.marker([lat, lng], { icon }).addTo(mapInstance)
+        } else {
+          userMarker.setLatLng([lat, lng])
+        }
+
+        // Si tenemos ruta cargada, calculamos progreso y desvío
+        const currentRoutePoints = get().routePoints // Obtenemos la última versión de la ruta
+        if (currentRoutePoints.length > 1) {
+          const update = updateRouteTracking({
+            routePoints: currentRoutePoints,
+            totalDistKm: totalDist,
+            userPos,
+            offRouteThresholdMeters: 50,
+          })
+
+          set((state) => ({
+            stats: {
+              ...state.stats,
+              dist: update.traveledKm,
+              remain: update.remainKm,
+              progress: update.progressPct,
+            },
+            isOffRoute: update.isOffRoute
+          }))
+        }
+      },
+      (err) => {
+        set({ gpsStatus: 'error' })
+        console.error(err)
+      },
+      { enableHighAccuracy: true, maximumAge: 2000 },
+    )
+
+    watchId = id
+    set({ isTracking: true })
+  },
+
+  centerMap: () => {
+    const { mapInstance } = get()
+    if (!mapInstance) return
+
+    if (userMarker) {
+      mapInstance.setView(userMarker.getLatLng(), 15, { animate: true })
+    } else if (routeLayer) {
+      mapInstance.fitBounds(routeLayer.getBounds(), { padding: [40, 40] })
+    }
+  },
+}))

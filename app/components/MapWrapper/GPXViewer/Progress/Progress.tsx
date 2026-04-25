@@ -1,8 +1,8 @@
 import styles from './Progress.module.css'
-import { useGPXViewer } from '../GPCViewer.context'
+import { useGPXViewerStore } from '@/app/store/useGPXViewer.store'
 
 export default function Progress() {
-  const { stats } = useGPXViewer()
+  const stats = useGPXViewerStore((state) => state.stats)
 
   return (
     <div className={styles.progressRow}>

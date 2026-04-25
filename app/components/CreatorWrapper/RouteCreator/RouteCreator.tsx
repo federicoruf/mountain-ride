@@ -1,15 +1,19 @@
 'use client'
 
-import { RouteCreatorProvider, useRouteCreator } from './RouteCreator.context'
+import { RouteCreatorProvider } from './RouteCreator.context'
 import Map from './Map/Map'
 import Toolbar from './Toolbar/Toolbar'
 import PointsList from './PointsList/PointsList'
 import WaypointMenu from './WaypointMenu/WaypointMenu'
 import styles from './RouteCreator.module.css'
 import TopNav from '../../shared/TopNav/TopNav'
+import { useRouteCreatorStore } from '@/app/store/useRouteCreator.store'
+import { useShallow } from 'zustand/shallow'
 
 function RouteCreatorContent() {
-  const { points, totalDistKm } = useRouteCreator()
+  const { points, totalDistKm } = useRouteCreatorStore(useShallow(state => ({
+    points: state.points, totalDistKm: state.totalDistKm
+  })))
 
   return (
     <div className={styles.wrapper}>
@@ -63,9 +67,5 @@ function RouteCreatorContent() {
 }
 
 export default function RouteCreator() {
-  return (
-    <RouteCreatorProvider>
-      <RouteCreatorContent />
-    </RouteCreatorProvider>
-  )
+  return <RouteCreatorContent />
 }

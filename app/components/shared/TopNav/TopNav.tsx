@@ -10,8 +10,9 @@ type TopNavProps = {
 }
 
 export default function TopNav({ gpsStatus }: TopNavProps) {
-  //based on current path set the active page stiles
+
   const activePage = usePathname()
+
   return (
     <div className={styles.topbar}>
       <div className={styles.leftSection}>
