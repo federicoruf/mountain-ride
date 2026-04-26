@@ -16,7 +16,6 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@rolldown/binding-win32-x64-msvc": "^1.0.0-rc.17",
     "gpxparser": "^3.0.8",
     "leaflet": "^1.9.4",
     "next": "16.2.4",
