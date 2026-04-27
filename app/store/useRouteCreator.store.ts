@@ -4,6 +4,7 @@ import { RoutePoint } from '@/core/domain/route/RoutePoint.entity'
 import { totalDistanceKm } from '@/core/domain/route/geo'
 import { buildRoute, WaypointMode } from '@/core/application/usecases/buildRoute'
 import { downloadGPX } from '@/core/domain/route/gpxExporter'
+import { fetchRouteFromORS } from '@/core/infrastructure/routing/orsRouter'
 
 // Variables fuera de React para el mapa
 // Esto evita el uso de useRef y previene renders innecesarios.
@@ -14,11 +15,9 @@ let markers: L.CircleMarker[] = []
 const redrawRouteOnMap = (pts: RoutePoint[], map: L.Map | null) => {
   if (!map) return
 
-  // Limpiar markers anteriores
   markers.forEach((m) => map.removeLayer(m))
   markers = []
 
-  // Limpiar línea anterior
   if (routeLayer) {
     map.removeLayer(routeLayer)
     routeLayer = null
@@ -26,7 +25,6 @@ const redrawRouteOnMap = (pts: RoutePoint[], map: L.Map | null) => {
 
   if (pts.length === 0) return
 
-  // Dibujar línea
   if (pts.length > 1) {
     routeLayer = L.polyline(
       pts.map((p) => [p.lat, p.lng]),
@@ -34,15 +32,19 @@ const redrawRouteOnMap = (pts: RoutePoint[], map: L.Map | null) => {
     ).addTo(map)
   }
 
-  // Dibujar markers
-  pts.forEach((p, i) => {
-    const isFirst = i === 0
-    const isLast = i === pts.length - 1
-    const color = isFirst || isLast ? '#2a881eff' : '#D84315'
+  const endpoints =
+    pts.length === 1
+      ? [{ p: pts[0], isEndpoint: true }]
+      : [
+          { p: pts[0], isEndpoint: true },
+          { p: pts[pts.length - 1], isEndpoint: true },
+        ]
+
+  endpoints.forEach(({ p }) => {
     const marker = L.circleMarker([p.lat, p.lng], {
-      radius: isFirst || isLast ? 7 : 5,
-      fillColor: color,
-      color: color,
+      radius: 7,
+      fillColor: '#2a881e',
+      color: '#e8e4dc',
       weight: 2,
       fillOpacity: 1,
     }).addTo(map)
@@ -58,10 +60,12 @@ interface RouteCreatorState {
   pendingPoint: RoutePoint | null
   history: RoutePoint[][]
   mapInstance: L.Map | null
+  isLoadingRoute: boolean
+  routedPoints: RoutePoint[]
 
   // Acciones
   setMapInstance: (map: L.Map | null) => void
-  addPoint: (point: RoutePoint, mode: WaypointMode) => void
+  addPoint: (point: RoutePoint, mode: WaypointMode) => Promise<void>
   confirmPendingPoint: (mode: WaypointMode) => void
   cancelPendingPoint: () => void
   removePoint: (index: number) => void
@@ -72,35 +76,53 @@ interface RouteCreatorState {
 }
 
 export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
-  // --- ESTADO INICIAL ---
+  // --- INITIAL STATE ---
   points: [],
   totalDistKm: 0,
   pendingPoint: null,
   history: [],
+  routedPoints: [],
   mapInstance: null,
+  isLoadingRoute: false,
 
-  // --- ACCIONES ---
+  // --- ACTIONS ---
   setMapInstance: (map) => {
     set({ mapInstance: map })
   },
 
-  addPoint: (point, mode) => {
-    // get() lee el estado actual antes de modificarlo
+  addPoint: async (point, mode) => {
     const { points: currentPoints, history: currentHistory, mapInstance } = get()
 
-    // Calculamos los nuevos puntos usando tu caso de uso
     const { points: newPoints, totalDistKm: newDist } = buildRoute(currentPoints, point, mode)
 
-    // Redibujamos la ruta en el mapa directamente
-    redrawRouteOnMap(newPoints, mapInstance)
-
-    // Guardamos el nuevo estado (incluyendo el historial para la función deshacer)
     set({
-      points: newPoints,
-      totalDistKm: newDist,
       history: [...currentHistory, currentPoints],
       pendingPoint: null,
+      isLoadingRoute: true,
     })
+
+    try {
+      // Si hay 2+ puntos llamamos a ORS para obtener la ruta real
+      const routedPoints = newPoints.length >= 2 ? await fetchRouteFromORS(newPoints) : newPoints
+
+      redrawRouteOnMap(routedPoints, mapInstance)
+
+      set({
+        points: newPoints, // guardamos los puntos originales del usuario
+        routedPoints: routedPoints,
+        totalDistKm: newDist,
+        isLoadingRoute: false,
+      })
+    } catch (err) {
+      console.error('Error obteniendo ruta:', err)
+      // Si ORS falla dibujamos línea recta como fallback
+      redrawRouteOnMap(newPoints, mapInstance)
+      set({
+        points: newPoints,
+        totalDistKm: newDist,
+        isLoadingRoute: false,
+      })
+    }
   },
 
   confirmPendingPoint: (mode) => {
@@ -156,12 +178,12 @@ export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
   },
 
   exportGPX: () => {
-    const { points } = get()
-    if (points.length < 2) {
+    const { routedPoints } = get()
+    if (routedPoints.length < 2) {
       alert('Añade al menos 2 puntos para exportar la ruta.')
       return
     }
-    downloadGPX(points, 'mi-ruta')
+    downloadGPX(routedPoints, 'mi-ruta')
   },
 
   setPendingPoint: (point) => {
