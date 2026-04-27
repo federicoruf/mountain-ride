@@ -7,6 +7,10 @@
 }
 
 /* Mapa */
+.mapShell {
+  position: relative;
+}
+
 .mapContainer {
   height: 380px;
   border: 0.5px solid #2e2d2b;
@@ -37,4 +41,19 @@
   background: #0f1012cc !important;
   color: #4a4845 !important;
   font-size: 10px !important;
+}
+
+.loadingOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0.5px solid #2e2d2b;
+  background: #0f1012;
+  color: #8a8680;
+  font-family: var(--font-barlow-condensed), sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }

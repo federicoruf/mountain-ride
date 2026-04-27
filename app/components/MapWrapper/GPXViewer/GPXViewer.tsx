@@ -1,12 +1,11 @@
 // GPXViewer.tsx
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import styles from './GPXViewer.module.css'
 
-// Fix for default marker icons in Leaflet with Next.js
 type LeafletIconDefaultPrototype = {
   _getIconUrl?: unknown
 }
@@ -26,6 +25,7 @@ import TopNav from '../../shared/TopNav/TopNav'
 
 export default function GPXViewer() {
   const mapRef = useRef<HTMLDivElement>(null)
+  const [isLocating, setIsLocating] = useState(() => Boolean(navigator?.geolocation))
 
   const gpsStatus = useGPXViewerStore((state) => state.gpsStatus)
   const setMapInstance = useGPXViewerStore((state) => state.setMapInstance)
@@ -33,12 +33,47 @@ export default function GPXViewer() {
   useEffect(() => {
     if (!mapRef.current) return
 
-    const map = L.map(mapRef.current, { zoomControl: false }).setView([40.416775, -3.70379], 6)
+    let isAlive = true
+    let userLocationMarker: L.Marker | null = null
+    const userLocationIcon = L.divIcon({
+      className: '',
+      html: `<div style="width:14px;height:14px;background:#1E88E5;border:2px solid #e8e4dc;border-radius:50%"></div>`,
+      iconSize: [14, 14],
+      iconAnchor: [7, 7],
+    })
+
+    const map = L.map(mapRef.current, { zoomControl: false }).setView([40.416775, -3.70379], 16)
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap',
       maxZoom: 19,
     }).addTo(map)
     L.control.zoom({ position: 'bottomright' }).addTo(map)
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (!isAlive) return
+          const container = map.getContainer()
+          if (!container?.isConnected) return
+
+          const { latitude: lat, longitude: lng } = pos.coords
+          map.setView([lat, lng], 15, { animate: true })
+
+          if (!userLocationMarker) {
+            userLocationMarker = L.marker([lat, lng], { icon: userLocationIcon }).addTo(map)
+          } else {
+            userLocationMarker.setLatLng([lat, lng])
+          }
+
+          setIsLocating(false)
+        },
+        () => {
+          console.info('GPS no disponible, usando posición por defecto')
+          setIsLocating(false)
+        },
+        { enableHighAccuracy: true, timeout: 10000 },
+      )
+    }
 
     map.on('dragstart', () => {
       useGPXViewerStore.getState().setFollowing(false)
@@ -50,7 +85,9 @@ export default function GPXViewer() {
     observer.observe(mapRef.current)
 
     return () => {
+      isAlive = false
       observer.disconnect()
+      if (userLocationMarker) userLocationMarker.remove()
       map.remove()
       setMapInstance(null)
     }
@@ -63,7 +100,14 @@ export default function GPXViewer() {
       </div>
 
       <Dropzone />
-      <div ref={mapRef} className={styles.mapContainer}></div>
+      <div className={styles.mapShell}>
+        {isLocating && <div className={styles.loadingOverlay}>Localizando…</div>}
+        <div
+          ref={mapRef}
+          className={styles.mapContainer}
+          style={{ opacity: isLocating ? 0 : 1, transition: 'opacity 200ms ease' }}
+        ></div>
+      </div>
       <Progress />
       <Stats />
       <Controllers />

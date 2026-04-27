@@ -15,7 +15,7 @@ let watchId: number | null = null
 
 // Definimos la estructura de nuestro Store
 interface GPXViewerState {
-  // Estado
+  // State
   routePoints: RoutePoint[]
   totalDist: number
   stats: Stats
@@ -36,9 +36,9 @@ interface GPXViewerState {
   setFollowing: (value: boolean) => void
 }
 
-// Creamos el store con Zustand
+// Zustand Store
 export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
-  // --- ESTADO INICIAL ---
+  // --- Initial State ---
   routePoints: [],
   totalDist: 0,
   stats: { alt: null, speed: null, dist: 0, remain: 0, progress: 0 },
@@ -49,7 +49,7 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
   mapInstance: null,
   isFollowing: false,
 
-  // --- ACCIONES ---
+  // --- ACTIONS ---
 
   setMapInstance: (map) => {
     set({ mapInstance: map })
