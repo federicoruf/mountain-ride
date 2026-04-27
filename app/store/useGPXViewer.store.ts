@@ -24,6 +24,7 @@ interface GPXViewerState {
   gpsStatus: GpsStatus
   fileName: string | null
   mapInstance: L.Map | null // Guardamos la referencia al mapa para poder interactuar con él
+  isFollowing: boolean
 
   // Acciones (las funciones que modifican el estado)
   setMapInstance: (map: L.Map | null) => void
@@ -32,6 +33,7 @@ interface GPXViewerState {
   stopGPS: () => void
   centerMap: () => void
   reset: () => void
+  setFollowing: (value: boolean) => void
 }
 
 // Creamos el store con Zustand
@@ -45,6 +47,7 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
   gpsStatus: 'inactive',
   fileName: null,
   mapInstance: null,
+  isFollowing: false,
 
   // --- ACCIONES ---
 
@@ -55,7 +58,7 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
   stopGPS: () => {
     if (watchId !== null) navigator.geolocation.clearWatch(watchId)
     watchId = null
-    set({ isTracking: false, gpsStatus: 'inactive' })
+    set({ isTracking: false, gpsStatus: 'inactive', isFollowing: false })
   },
 
   reset: () => {
@@ -166,6 +169,12 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
           userMarker.setLatLng([lat, lng])
         }
 
+        // auto follow when enabled
+        const { isFollowing } = get()
+        if (isFollowing) {
+          mapInstance.setView([lat, lng], mapInstance.getZoom(), { animate: true })
+        }
+
         // Si tenemos ruta cargada, calculamos progreso y desvío
         const currentRoutePoints = get().routePoints // Obtenemos la última versión de la ruta
         if (currentRoutePoints.length > 1) {
@@ -189,7 +198,11 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
       },
       (err) => {
         set({ gpsStatus: 'error' })
-        console.error(err)
+        console.error('GPS Error:', {
+          code: err.code,
+          message: err.message,
+          error: err,
+        })
       },
       { enableHighAccuracy: true, maximumAge: 2000 },
     )
@@ -208,4 +221,6 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
       mapInstance.fitBounds(routeLayer.getBounds(), { padding: [40, 40] })
     }
   },
+
+  setFollowing: (value) => set({ isFollowing: value }),
 }))

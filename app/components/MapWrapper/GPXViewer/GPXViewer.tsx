@@ -40,6 +40,10 @@ export default function GPXViewer() {
     }).addTo(map)
     L.control.zoom({ position: 'bottomright' }).addTo(map)
 
+    map.on('dragstart', () => {
+      useGPXViewerStore.getState().setFollowing(false)
+    })
+
     setMapInstance(map)
 
     const observer = new ResizeObserver(() => map.invalidateSize())
