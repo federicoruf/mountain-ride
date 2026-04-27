@@ -1,4 +1,5 @@
 import type { RoutePoint } from '@/core/domain/route/RoutePoint.entity'
+import { enrichWithElevation } from '../elevation/openElevation'
 
 const ORS_BASE_URL = 'https://api.openrouteservice.org/v2/directions/cycling-mountain/geojson'
 
@@ -29,5 +30,12 @@ export async function fetchRouteFromORS(points: RoutePoint[]): Promise<RoutePoin
 
   const coordinates: [number, number][] = data.features[0].geometry.coordinates
 
-  return coordinates.map(([lng, lat]) => ({ lat, lng, ele: 0 }))
+  const routePoints = coordinates.map(([lng, lat]) => ({ lat, lng, ele: 0 }))
+
+  try {
+    return await enrichWithElevation(routePoints)
+  } catch {
+    console.warn('No se pudo obtener elevación, usando ele: 0')
+    return routePoints
+  }
 }
