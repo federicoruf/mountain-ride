@@ -4,7 +4,7 @@ import { totalDistanceKm } from '@/core/domain/route/geo'
 
 export type WaypointMode = 'waypoint' | 'destination'
 
-export type BuildRouteResult = {
+type BuildRouteResult = {
   points: RoutePoint[]
   totalDistKm: number
 }
