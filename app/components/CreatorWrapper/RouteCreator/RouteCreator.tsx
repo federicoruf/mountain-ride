@@ -8,12 +8,15 @@ import styles from './RouteCreator.module.css'
 import TopNav from '../../shared/TopNav/TopNav'
 import { useRouteCreatorStore } from '@/app/store/useRouteCreator.store'
 import { useShallow } from 'zustand/shallow'
+import ElevationChart from '@/app/components/shared/ElevationChart/ElevationChart'
 
 function RouteCreatorContent() {
-  const { points, totalDistKm } = useRouteCreatorStore(
+  const { routedPoints, points, totalDistKm, setHoverMarker } = useRouteCreatorStore(
     useShallow((state) => ({
+      routedPoints: state.routedPoints,
       points: state.points,
       totalDistKm: state.totalDistKm,
+      setHoverMarker: state.setHoverMarker,
     })),
   )
 
@@ -23,7 +26,6 @@ function RouteCreatorContent() {
 
       <Toolbar />
 
-      {/* Mapa con WaypointMenu superpuesto */}
       <div className={styles.mapWrap}>
         <Map />
         <WaypointMenu />
@@ -36,7 +38,12 @@ function RouteCreatorContent() {
         )}
       </div>
 
-      {/* Stats */}
+      <ElevationChart
+        routePoints={routedPoints}
+        totalDist={totalDistKm}
+        onHoverPoint={setHoverMarker}
+      />
+
       <div className={styles.statsRow}>
         <div className={styles.stat}>
           <div className={styles.statLabel}>puntos</div>
