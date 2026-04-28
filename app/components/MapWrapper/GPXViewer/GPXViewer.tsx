@@ -24,6 +24,7 @@ import Controllers from './Controllers/Controllers'
 import TopNav from '../../shared/TopNav/TopNav'
 import ElevationChart from '@/app/components/shared/ElevationChart/ElevationChart'
 import { useShallow } from 'zustand/shallow'
+import OffRouteAlert from './OffRouteAlert/OffRouteAlert'
 
 export default function GPXViewer() {
   const mapRef = useRef<HTMLDivElement>(null)
@@ -123,6 +124,7 @@ export default function GPXViewer() {
           />
         </div>
       </div>
+      <OffRouteAlert />
       <Progress />
       <Stats />
       <Controllers />
