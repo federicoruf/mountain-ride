@@ -16,7 +16,7 @@ export function totalDistanceKm(points: RoutePoint[]): number {
 
 // Note: This keeps the same equirectangular-ish approximation the UI used before
 // (treating lat/lng as x/y) so behavior doesn't change during migration.
-export function distancePointToSegmentMeters(p: RoutePoint, a: RoutePoint, b: RoutePoint): number {
+function distancePointToSegmentMeters(p: RoutePoint, a: RoutePoint, b: RoutePoint): number {
   const dx = b.lat - a.lat
   const dy = b.lng - a.lng
   if (dx === 0 && dy === 0) return haversineKm(p, a) * 1000

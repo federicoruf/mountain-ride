@@ -7,7 +7,6 @@ import { totalDistanceKm } from '@/core/domain/route/geo'
 import { updateRouteTracking } from '@/core/application/usecases/updateRouteTracking'
 import { parseGPX } from '@/core/domain/route/gpxParser'
 import {
-  tileLayerOffline,
   type TileLayerOffline,
   downloadTile,
   saveTile,
@@ -21,7 +20,7 @@ let userMarker: L.Marker | null = null
 let watchId: number | null = null
 let hoverMarker: L.CircleMarker | null = null
 
-export type OfflineStatus = 'idle' | 'downloading' | 'done' | 'error'
+type OfflineStatus = 'idle' | 'downloading' | 'done' | 'error'
 
 interface GPXViewerState {
   // State

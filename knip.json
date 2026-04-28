@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "vitest": {
+    "config": [],
+    "entry": ["**/*.{bench,test,test-d,spec,spec-d}.?(c|m)[jt]s?(x)"]
+  },
+  "entry": ["**/*.{bench,test,test-d,spec,spec-d}.?(c|m)[jt]s?(x)"],
+  "ignoreFiles": ["vitest.config.mjs"]
+}
