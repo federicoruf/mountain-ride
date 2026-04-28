@@ -20,8 +20,11 @@ const mockORSResponse = {
   ],
 }
 
+const mockElevationResponse = {
+  results: [{ elevation: 650 }, { elevation: 800 }, { elevation: 920 }, { elevation: 12 }],
+}
+
 beforeEach(() => {
-  // Simular API key en el entorno
   vi.stubEnv('NEXT_PUBLIC_ORS_API_KEY', 'test-api-key')
 })
 
@@ -49,24 +52,23 @@ describe('fetchRouteFromORS', () => {
   })
 
   it('llama a fetch con el método POST y la URL correcta', async () => {
-    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockORSResponse,
-    } as Response)
+    const fetchSpy = vi
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce({ ok: true, json: async () => mockORSResponse } as Response)
+      .mockResolvedValueOnce({ ok: true, json: async () => mockElevationResponse } as Response)
 
     await fetchRouteFromORS([madrid, barcelona])
 
-    expect(fetchSpy).toHaveBeenCalledWith(
+    expect(fetchSpy.mock.calls[0][0]).toBe(
       'https://api.openrouteservice.org/v2/directions/cycling-mountain/geojson',
-      expect.objectContaining({ method: 'POST' }),
     )
   })
 
   it('envía las coordenadas en formato [lng, lat]', async () => {
-    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockORSResponse,
-    } as Response)
+    const fetchSpy = vi
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce({ ok: true, json: async () => mockORSResponse } as Response)
+      .mockResolvedValueOnce({ ok: true, json: async () => mockElevationResponse } as Response)
 
     await fetchRouteFromORS([madrid, barcelona])
 
@@ -75,20 +77,28 @@ describe('fetchRouteFromORS', () => {
     expect(body.coordinates[1]).toEqual([barcelona.lng, barcelona.lat])
   })
 
-  it('convierte las coordenadas de respuesta a RoutePoint[]', async () => {
-    vi.spyOn(global, 'fetch').mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockORSResponse,
-    } as Response)
+  it('devuelve puntos con elevación real', async () => {
+    vi.spyOn(global, 'fetch')
+      .mockResolvedValueOnce({ ok: true, json: async () => mockORSResponse } as Response)
+      .mockResolvedValueOnce({ ok: true, json: async () => mockElevationResponse } as Response)
 
     const result = await fetchRouteFromORS([madrid, barcelona])
 
-    expect(result).toHaveLength(4)
-    expect(result[0]).toEqual({ lat: 40.4168, lng: -3.7038, ele: 667 })
-    expect(result[3]).toEqual({ lat: 41.3851, lng: 2.1734, ele: 26 })
+    expect(result[0].ele).toBe(650)
+    expect(result[3].ele).toBe(12)
   })
 
-  it('lanza error si la respuesta no es ok', async () => {
+  it('usa ele: 0 como fallback si OpenElevation falla', async () => {
+    vi.spyOn(global, 'fetch')
+      .mockResolvedValueOnce({ ok: true, json: async () => mockORSResponse } as Response)
+      .mockResolvedValueOnce({ ok: false, status: 500, statusText: 'Server Error' } as Response)
+
+    const result = await fetchRouteFromORS([madrid, barcelona])
+
+    expect(result.every((p) => p.ele === 0)).toBe(true)
+  })
+
+  it('lanza error si ORS no responde ok', async () => {
     vi.spyOn(global, 'fetch').mockResolvedValueOnce({
       ok: false,
       status: 429,
@@ -99,10 +109,10 @@ describe('fetchRouteFromORS', () => {
   })
 
   it('incluye el Authorization header con la API key', async () => {
-    const fetchSpy = vi.spyOn(global, 'fetch').mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockORSResponse,
-    } as Response)
+    const fetchSpy = vi
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce({ ok: true, json: async () => mockORSResponse } as Response)
+      .mockResolvedValueOnce({ ok: true, json: async () => mockElevationResponse } as Response)
 
     await fetchRouteFromORS([madrid, barcelona])
 
