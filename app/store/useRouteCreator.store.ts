@@ -10,8 +10,8 @@ import { fetchRouteFromORS } from '@/core/infrastructure/routing/orsRouter'
 // Esto evita el uso de useRef y previene renders innecesarios.
 let routeLayer: L.Polyline | null = null
 let markers: L.CircleMarker[] = []
+let hoverMarker: L.CircleMarker | null = null
 
-// Función auxiliar (privada al archivo) para redibujar en el mapa
 const redrawRouteOnMap = (pts: RoutePoint[], map: L.Map | null) => {
   if (!map) return
 
@@ -52,9 +52,8 @@ const redrawRouteOnMap = (pts: RoutePoint[], map: L.Map | null) => {
   })
 }
 
-// Interfaz de nuestro estado y acciones
 interface RouteCreatorState {
-  // Estado
+  // State
   points: RoutePoint[]
   totalDistKm: number
   pendingPoint: RoutePoint | null
@@ -63,7 +62,7 @@ interface RouteCreatorState {
   isLoadingRoute: boolean
   routedPoints: RoutePoint[]
 
-  // Acciones
+  // Actions
   setMapInstance: (map: L.Map | null) => void
   addPoint: (point: RoutePoint, mode: WaypointMode) => Promise<void>
   confirmPendingPoint: (mode: WaypointMode) => void
@@ -73,6 +72,7 @@ interface RouteCreatorState {
   clear: () => void
   exportGPX: () => void
   setPendingPoint: (point: RoutePoint | null) => void
+  setHoverMarker: (point: RoutePoint | null) => void
 }
 
 export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
@@ -188,5 +188,28 @@ export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
 
   setPendingPoint: (point) => {
     set({ pendingPoint: point })
+  },
+
+  setHoverMarker: (point) => {
+    const { mapInstance } = get()
+    if (!mapInstance) return
+    if (!point) {
+      if (hoverMarker) {
+        hoverMarker.remove()
+        hoverMarker = null
+      }
+      return
+    }
+    if (!hoverMarker) {
+      hoverMarker = L.circleMarker([point.lat, point.lng], {
+        radius: 6,
+        fillColor: '#e8e4dc',
+        color: '#D84315',
+        weight: 2,
+        fillOpacity: 1,
+      }).addTo(mapInstance)
+    } else {
+      hoverMarker.setLatLng([point.lat, point.lng])
+    }
   },
 }))
