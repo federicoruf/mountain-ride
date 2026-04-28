@@ -15,6 +15,10 @@
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage"
   },
+  "lint-staged": {
+    "*.{ts,tsx,css,md,yml,json}": "prettier --write",
+    "*.{ts,tsx}": "eslint --fix"
+  },
   "dependencies": {
     "gpxparser": "^3.0.8",
     "leaflet": "^1.9.4",
@@ -36,6 +40,7 @@
     "eslint-config-prettier": "^10.1.8",
     "happy-dom": "^20.9.0",
     "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
     "prettier": "^3.8.3",
     "tailwindcss": "^4",
     "typescript": "^5",
