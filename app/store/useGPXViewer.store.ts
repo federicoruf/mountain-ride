@@ -6,15 +6,23 @@ import { GpsStatus } from '@/core/domain/route/GpsStatus.vo'
 import { totalDistanceKm } from '@/core/domain/route/geo'
 import { updateRouteTracking } from '@/core/application/usecases/updateRouteTracking'
 import { parseGPX } from '@/core/domain/route/gpxParser'
+import {
+  tileLayerOffline,
+  type TileLayerOffline,
+  downloadTile,
+  saveTile,
+  getStorageLength,
+  truncate,
+} from 'leaflet.offline'
 
-// Variables fuera de React (reemplazan a los useRef)
-// Al estar aquí, podemos modificarlas sin causar re-renders en nuestra UI.
+// Because these variables are here, modifying them do not affect re-renders
 let routeLayer: L.Polyline | null = null
 let userMarker: L.Marker | null = null
 let watchId: number | null = null
 let hoverMarker: L.CircleMarker | null = null
 
-// Definimos la estructura de nuestro Store
+export type OfflineStatus = 'idle' | 'downloading' | 'done' | 'error'
+
 interface GPXViewerState {
   // State
   routePoints: RoutePoint[]
@@ -27,6 +35,12 @@ interface GPXViewerState {
   mapInstance: L.Map | null
   isFollowing: boolean
 
+  // Offline state
+  offlineTileLayer: TileLayerOffline | null
+  offlineStatus: OfflineStatus
+  offlineProgress: number
+  offlineStoredTiles: number
+
   // Acciones (las funciones que modifican el estado)
   setMapInstance: (map: L.Map | null) => void
   handleFile: (file: File) => void
@@ -36,6 +50,12 @@ interface GPXViewerState {
   reset: () => void
   setFollowing: (value: boolean) => void
   setHoverMarker: (point: RoutePoint | null) => void
+
+  // Offline actions
+  setOfflineTileLayer: (layer: TileLayerOffline | null) => void
+  downloadRouteTiles: () => Promise<void>
+  clearOfflineTiles: () => Promise<void>
+  refreshStorageInfo: () => Promise<void>
 }
 
 // Zustand Store
@@ -49,6 +69,12 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
   gpsStatus: 'inactive',
   fileName: null,
   mapInstance: null,
+
+  // Offline initial state
+  offlineTileLayer: null,
+  offlineStatus: 'idle',
+  offlineProgress: 0,
+  offlineStoredTiles: 0,
   isFollowing: false,
 
   // --- ACTIONS ---
@@ -246,6 +272,87 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
       }).addTo(mapInstance)
     } else {
       hoverMarker.setLatLng([point.lat, point.lng])
+    }
+  },
+
+  // --- OFFLINE ACTIONS ---
+
+  setOfflineTileLayer: (layer) => set({ offlineTileLayer: layer }),
+
+  refreshStorageInfo: async () => {
+    try {
+      const count = await getStorageLength()
+      set({ offlineStoredTiles: count })
+    } catch {
+      /* IndexedDB unavailable */
+    }
+  },
+
+  downloadRouteTiles: async () => {
+    const { mapInstance, offlineTileLayer } = get()
+    if (!mapInstance || !offlineTileLayer || !routeLayer) return
+
+    const bounds = routeLayer.getBounds()
+    if (!bounds.isValid()) return
+
+    // Zoom levels for mountain biking
+    const zoomLevels = [13, 14, 15, 16]
+
+    const allTiles = zoomLevels.flatMap((zoom) => {
+      const pixelBounds = L.bounds(
+        mapInstance.project(bounds.getNorthWest(), zoom),
+        mapInstance.project(bounds.getSouthEast(), zoom),
+      )
+      return offlineTileLayer.getTileUrls(pixelBounds, zoom)
+    })
+
+    if (allTiles.length === 0) return
+
+    set({ offlineStatus: 'downloading', offlineProgress: 0 })
+
+    let completed = 0
+    const total = allTiles.length
+    const PARALLEL = 6
+
+    try {
+      // Download in parallel batches
+      for (let i = 0; i < total; i += PARALLEL) {
+        const batch = allTiles.slice(i, i + PARALLEL)
+        await Promise.all(
+          batch.map(async (tile) => {
+            try {
+              const blob = await downloadTile(tile.url)
+              await saveTile(tile, blob)
+            } catch {
+              /* tile individual failed, continue */
+            }
+            completed++
+            set({ offlineProgress: Math.round((completed / total) * 100) })
+          }),
+        )
+      }
+
+      const storedCount = await getStorageLength()
+      set({
+        offlineStatus: 'done',
+        offlineProgress: 100,
+        offlineStoredTiles: storedCount,
+      })
+    } catch {
+      set({ offlineStatus: 'error' })
+    }
+  },
+
+  clearOfflineTiles: async () => {
+    try {
+      await truncate()
+      set({
+        offlineStoredTiles: 0,
+        offlineStatus: 'idle',
+        offlineProgress: 0,
+      })
+    } catch {
+      set({ offlineStatus: 'error' })
     }
   },
 }))

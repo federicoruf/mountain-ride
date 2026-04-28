@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
+import { tileLayerOffline } from 'leaflet.offline'
 import 'leaflet/dist/leaflet.css'
 import styles from './GPXViewer.module.css'
 
@@ -25,18 +26,29 @@ import TopNav from '../../shared/TopNav/TopNav'
 import ElevationChart from '@/app/components/shared/ElevationChart/ElevationChart'
 import { useShallow } from 'zustand/shallow'
 import OffRouteAlert from './OffRouteAlert/OffRouteAlert'
+import OfflineControl from './OfflineControl/OfflineControl'
 
 export default function GPXViewer() {
   const mapRef = useRef<HTMLDivElement>(null)
   const [isLocating, setIsLocating] = useState(() => Boolean(navigator?.geolocation))
 
-  const { gpsStatus, routePoints, totalDist, setMapInstance, setHoverMarker } = useGPXViewerStore(
+  const {
+    gpsStatus,
+    routePoints,
+    totalDist,
+    setMapInstance,
+    setHoverMarker,
+    setOfflineTileLayer,
+    refreshStorageInfo,
+  } = useGPXViewerStore(
     useShallow((state) => ({
       gpsStatus: state.gpsStatus,
       routePoints: state.routePoints,
       totalDist: state.totalDist,
       setMapInstance: state.setMapInstance,
       setHoverMarker: state.setHoverMarker,
+      setOfflineTileLayer: state.setOfflineTileLayer,
+      refreshStorageInfo: state.refreshStorageInfo,
     })),
   )
   useEffect(() => {
@@ -52,10 +64,13 @@ export default function GPXViewer() {
     })
 
     const map = L.map(mapRef.current, { zoomControl: false }).setView([40.416775, -3.70379], 16)
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const offlineLayer = tileLayerOffline('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap',
       maxZoom: 19,
-    }).addTo(map)
+    })
+    offlineLayer.addTo(map)
+    setOfflineTileLayer(offlineLayer)
+    refreshStorageInfo()
     L.control.zoom({ position: 'bottomright' }).addTo(map)
 
     if (navigator.geolocation) {
@@ -99,8 +114,9 @@ export default function GPXViewer() {
       if (userLocationMarker) userLocationMarker.remove()
       map.remove()
       setMapInstance(null)
+      setOfflineTileLayer(null)
     }
-  }, [setMapInstance])
+  }, [setMapInstance, setOfflineTileLayer, refreshStorageInfo])
 
   return (
     <div className={styles.wrapper}>
@@ -109,6 +125,7 @@ export default function GPXViewer() {
       </div>
 
       <Dropzone />
+      <OfflineControl />
       <div className={styles.mapShell}>
         {isLocating && <div className={styles.loadingOverlay}>Localizando…</div>}
         <div
@@ -116,14 +133,12 @@ export default function GPXViewer() {
           className={styles.mapContainer}
           style={{ opacity: isLocating ? 0 : 1, transition: 'opacity 200ms ease' }}
         ></div>
-        <div>
-          <ElevationChart
-            routePoints={routePoints}
-            totalDist={totalDist}
-            onHoverPoint={setHoverMarker}
-          />
-        </div>
       </div>
+      <ElevationChart
+        routePoints={routePoints}
+        totalDist={totalDist}
+        onHoverPoint={setHoverMarker}
+      />
       <OffRouteAlert />
       <Progress />
       <Stats />
