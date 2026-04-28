@@ -21,7 +21,7 @@ let userMarker: L.Marker | null = null
 let watchId: number | null = null
 let hoverMarker: L.CircleMarker | null = null
 
-export type OfflineStatus = 'idle' | 'downloading' | 'done' | 'error'
+type OfflineStatus = 'idle' | 'downloading' | 'done' | 'error'
 
 interface GPXViewerState {
   // State
