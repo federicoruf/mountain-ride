@@ -1,7 +1,7 @@
 import type { RoutePoint } from '@/core/domain/route/RoutePoint.entity'
 import { nearestSegment, totalDistanceKm } from '@/core/domain/route/geo'
 
-export type RouteTrackingUpdate = {
+type RouteTrackingUpdate = {
   traveledKm: number
   remainKm: number
   progressPct: number
