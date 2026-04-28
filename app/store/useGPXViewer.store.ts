@@ -12,6 +12,7 @@ import { parseGPX } from '@/core/domain/route/gpxParser'
 let routeLayer: L.Polyline | null = null
 let userMarker: L.Marker | null = null
 let watchId: number | null = null
+let hoverMarker: L.CircleMarker | null = null
 
 // Definimos la estructura de nuestro Store
 interface GPXViewerState {
@@ -23,7 +24,7 @@ interface GPXViewerState {
   isOffRoute: boolean
   gpsStatus: GpsStatus
   fileName: string | null
-  mapInstance: L.Map | null // Guardamos la referencia al mapa para poder interactuar con él
+  mapInstance: L.Map | null
   isFollowing: boolean
 
   // Acciones (las funciones que modifican el estado)
@@ -34,6 +35,7 @@ interface GPXViewerState {
   centerMap: () => void
   reset: () => void
   setFollowing: (value: boolean) => void
+  setHoverMarker: (point: RoutePoint | null) => void
 }
 
 // Zustand Store
@@ -129,7 +131,7 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
   },
 
   startGPS: () => {
-    const { routePoints, totalDist, mapInstance } = get()
+    const { totalDist, mapInstance } = get()
 
     if (!navigator.geolocation) {
       alert('Geolocalización no disponible.')
@@ -223,4 +225,27 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
   },
 
   setFollowing: (value) => set({ isFollowing: value }),
+
+  setHoverMarker: (point: RoutePoint | null) => {
+    const { mapInstance } = get()
+    if (!mapInstance) return
+    if (!point) {
+      if (hoverMarker) {
+        hoverMarker.remove()
+        hoverMarker = null
+      }
+      return
+    }
+    if (!hoverMarker) {
+      hoverMarker = L.circleMarker([point.lat, point.lng], {
+        radius: 6,
+        fillColor: '#e8e4dc',
+        color: '#D84315',
+        weight: 2,
+        fillOpacity: 1,
+      }).addTo(mapInstance)
+    } else {
+      hoverMarker.setLatLng([point.lat, point.lng])
+    }
+  },
 }))

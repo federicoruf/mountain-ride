@@ -84,8 +84,8 @@ describe('fetchRouteFromORS', () => {
     const result = await fetchRouteFromORS([madrid, barcelona])
 
     expect(result).toHaveLength(4)
-    expect(result[0]).toEqual({ lat: 40.4168, lng: -3.7038, ele: 0 })
-    expect(result[3]).toEqual({ lat: 41.3851, lng: 2.1734, ele: 0 })
+    expect(result[0]).toEqual({ lat: 40.4168, lng: -3.7038, ele: 667 })
+    expect(result[3]).toEqual({ lat: 41.3851, lng: 2.1734, ele: 26 })
   })
 
   it('lanza error si la respuesta no es ok', async () => {
