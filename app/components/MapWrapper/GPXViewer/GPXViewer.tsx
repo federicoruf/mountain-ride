@@ -22,14 +22,22 @@ import Progress from './Progress/Progress'
 import Stats from './Stats/Stats'
 import Controllers from './Controllers/Controllers'
 import TopNav from '../../shared/TopNav/TopNav'
+import ElevationChart from '@/app/components/shared/ElevationChart/ElevationChart'
+import { useShallow } from 'zustand/shallow'
 
 export default function GPXViewer() {
   const mapRef = useRef<HTMLDivElement>(null)
   const [isLocating, setIsLocating] = useState(() => Boolean(navigator?.geolocation))
 
-  const gpsStatus = useGPXViewerStore((state) => state.gpsStatus)
-  const setMapInstance = useGPXViewerStore((state) => state.setMapInstance)
-
+  const { gpsStatus, routePoints, totalDist, setMapInstance, setHoverMarker } = useGPXViewerStore(
+    useShallow((state) => ({
+      gpsStatus: state.gpsStatus,
+      routePoints: state.routePoints,
+      totalDist: state.totalDist,
+      setMapInstance: state.setMapInstance,
+      setHoverMarker: state.setHoverMarker,
+    })),
+  )
   useEffect(() => {
     if (!mapRef.current) return
 
@@ -107,6 +115,13 @@ export default function GPXViewer() {
           className={styles.mapContainer}
           style={{ opacity: isLocating ? 0 : 1, transition: 'opacity 200ms ease' }}
         ></div>
+        <div>
+          <ElevationChart
+            routePoints={routePoints}
+            totalDist={totalDist}
+            onHoverPoint={setHoverMarker}
+          />
+        </div>
       </div>
       <Progress />
       <Stats />
