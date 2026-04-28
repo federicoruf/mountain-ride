@@ -77,10 +77,12 @@ interface RouteCreatorState {
 
 export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
   // --- INITIAL STATE ---
+  // user waypoints
   points: [],
   totalDistKm: 0,
   pendingPoint: null,
   history: [],
+  //ors route points
   routedPoints: [],
   mapInstance: null,
   isLoadingRoute: false,
@@ -108,14 +110,14 @@ export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
       redrawRouteOnMap(routedPoints, mapInstance)
 
       set({
-        points: newPoints, // guardamos los puntos originales del usuario
+        points: newPoints,
         routedPoints: routedPoints,
         totalDistKm: newDist,
         isLoadingRoute: false,
       })
     } catch (err) {
       console.error('Error obteniendo ruta:', err)
-      // Si ORS falla dibujamos línea recta como fallback
+      // If ORS fails, draw a straight line as fallback
       redrawRouteOnMap(newPoints, mapInstance)
       set({
         points: newPoints,
@@ -153,7 +155,7 @@ export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
 
     if (currentHistory.length === 0) return
 
-    // Obtenemos el último estado del historial
+    // Get the last state of history
     const prevPoints = currentHistory[currentHistory.length - 1]
 
     redrawRouteOnMap(prevPoints, mapInstance)
@@ -161,7 +163,7 @@ export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
     set({
       points: prevPoints,
       totalDistKm: totalDistanceKm(prevPoints),
-      history: currentHistory.slice(0, -1), // Quitamos el último elemento del historial
+      history: currentHistory.slice(0, -1),
     })
   },
 
@@ -173,7 +175,7 @@ export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
     set({
       points: [],
       totalDistKm: 0,
-      history: [...currentHistory, currentPoints], // Guardamos el estado actual por si quiere "deshacer el borrar todo"
+      history: [...currentHistory, currentPoints],
     })
   },
 
