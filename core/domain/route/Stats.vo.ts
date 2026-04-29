@@ -4,4 +4,5 @@ export interface Stats {
   dist: number
   remain: number
   progress: number
+  gradient: number | null
 }

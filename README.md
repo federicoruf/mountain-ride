@@ -2,6 +2,14 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+Install the dependencies:
+
+For windows users, you can use the following command:
+
+```bash
+npm install --include=optional
+```
+
 First, run the development server:
 
 ```bash

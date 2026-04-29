@@ -15,6 +15,7 @@ export default function Stats() {
     { label: 'velocidad', value: stats.speed ?? '—', unit: 'km/h' },
     { label: 'recorrido', value: stats.dist, unit: 'km' },
     { label: 'destino', value: stats.remain, unit: 'km' },
+    { label: 'inclinación', value: stats.gradient ?? '—', unit: '%' },
   ]
 
   return (

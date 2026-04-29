@@ -40,3 +40,10 @@ export function nearestSegment(
   }
   return { idx, distMeters: minD }
 }
+
+export function calcGradientPct(from: RoutePoint, to: RoutePoint): number {
+  const distM = haversineKm(from, to) * 1000
+  if (distM < 1) return 0
+  const eleDiff = to.ele - from.ele
+  return (eleDiff / distM) * 100
+}

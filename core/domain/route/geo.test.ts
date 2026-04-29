@@ -1,10 +1,16 @@
 import { describe, it, expect } from 'vitest'
-import { haversineKm, totalDistanceKm, distancePointToSegmentMeters, nearestSegment } from './geo'
+import {
+  haversineKm,
+  totalDistanceKm,
+  distancePointToSegmentMeters,
+  nearestSegment,
+  calcGradientPct,
+} from './geo'
 import type { RoutePoint } from './RoutePoint.entity'
 
 const madrid: RoutePoint = { lat: 40.4168, lng: -3.7038, ele: 0 }
 const barcelona: RoutePoint = { lat: 41.3851, lng: 2.1734, ele: 0 }
-const zaragoza: RoutePoint = { lat: 41.6488, lng: -0.8891, ele: 0 }
+const zaragoza: RoutePoint = { lat: 41.6488, lng: -0.8891, ele: 10 }
 
 describe('haversineKm', () => {
   it('returns 0 when both points are equal', () => {
@@ -72,5 +78,22 @@ describe('nearestSegment', () => {
   it('returns a positive distance', () => {
     const { distMeters } = nearestSegment(zaragoza, [madrid, barcelona])
     expect(distMeters).toBeGreaterThan(0)
+  })
+})
+
+describe('calcGradientPct', () => {
+  it('returns 0 if there is no difference in elevation', () => {
+    const dist = calcGradientPct(madrid, barcelona)
+    expect(dist).toBe(0)
+  })
+
+  it('returns a positive number if there is a difference in elevation', () => {
+    const dist = calcGradientPct(madrid, zaragoza)
+    expect(dist).toBeGreaterThan(0)
+  })
+
+  it('returns negative number if the elevation is decreasing', () => {
+    const dist = calcGradientPct(zaragoza, madrid)
+    expect(dist).toBeLessThan(0)
   })
 })
