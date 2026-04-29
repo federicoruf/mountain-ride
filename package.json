@@ -17,8 +17,14 @@
     "knip": "knip"
   },
   "lint-staged": {
-    "*.{ts,tsx,css,md,yml,json}": "prettier --write",
-    "*.{ts,tsx}": "eslint --fix"
+    "*.{ts,tsx,css,md,yml,json}": [
+      "prettier --write",
+      "git add"
+    ],
+    "*.{ts,tsx}": [
+      "eslint --fix",
+      "git add"
+    ]
   },
   "dependencies": {
     "leaflet": "^1.9.4",
