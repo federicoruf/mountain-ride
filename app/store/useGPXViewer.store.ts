@@ -3,7 +3,7 @@ import L from 'leaflet'
 import { RoutePoint } from '@/core/domain/route/RoutePoint.entity'
 import { Stats } from '@/core/domain/route/Stats.vo'
 import { GpsStatus } from '@/core/domain/route/GpsStatus.vo'
-import { totalDistanceKm } from '@/core/domain/route/geo'
+import { totalDistanceKm, nearestSegment, calcGradientPct } from '@/core/domain/route/geo'
 import { updateRouteTracking } from '@/core/application/usecases/updateRouteTracking'
 import { parseGPX } from '@/core/domain/route/gpxParser'
 import {
@@ -63,7 +63,7 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
   // --- Initial State ---
   routePoints: [],
   totalDist: 0,
-  stats: { alt: null, speed: null, dist: 0, remain: 0, progress: 0 },
+  stats: { alt: null, speed: null, dist: 0, remain: 0, progress: 0, gradient: null },
   isTracking: false,
   isOffRoute: false,
   gpsStatus: 'inactive',
@@ -110,7 +110,7 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
       routePoints: [],
       totalDist: 0,
       fileName: null,
-      stats: { alt: null, speed: null, dist: 0, remain: 0, progress: 0 },
+      stats: { alt: null, speed: null, dist: 0, remain: 0, progress: 0, gradient: null },
       isOffRoute: false,
     })
 
@@ -182,7 +182,6 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
 
         if (!mapInstance) return
 
-        const userPos: RoutePoint = { lat, lng, ele: 0 }
         const icon = L.divIcon({
           className: '',
           html: `<div style="width:14px;height:14px;background:#D84315;border:2px solid #e8e4dc;border-radius:50%"></div>`,
@@ -203,9 +202,11 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
           mapInstance.setView([lat, lng], mapInstance.getZoom(), { animate: true })
         }
 
-        // Si tenemos ruta cargada, calculamos progreso y desvío
-        const currentRoutePoints = get().routePoints // Obtenemos la última versión de la ruta
+        const currentRoutePoints = get().routePoints
+
         if (currentRoutePoints.length > 1) {
+          const userPos: RoutePoint = { lat, lng, ele: altitude ?? 0 }
+
           const update = updateRouteTracking({
             routePoints: currentRoutePoints,
             totalDistKm: totalDist,
@@ -213,12 +214,19 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
             offRouteThresholdMeters: 50,
           })
 
+          const { idx } = nearestSegment(userPos, currentRoutePoints)
+          const gradient =
+            idx < currentRoutePoints.length - 1
+              ? calcGradientPct(currentRoutePoints[idx], currentRoutePoints[idx + 1])
+              : null
+
           set((state) => ({
             stats: {
               ...state.stats,
               dist: update.traveledKm,
               remain: update.remainKm,
               progress: update.progressPct,
+              gradient: gradient !== null ? parseFloat(gradient.toFixed(1)) : null,
             },
             isOffRoute: update.isOffRoute,
           }))
