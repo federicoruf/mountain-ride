@@ -7,7 +7,6 @@ import { totalDistanceKm, nearestSegment, calcGradientPct } from '@/core/domain/
 import { updateRouteTracking } from '@/core/application/usecases/updateRouteTracking'
 import { parseGPX } from '@/core/domain/route/gpxParser'
 import {
-  tileLayerOffline,
   type TileLayerOffline,
   downloadTile,
   saveTile,
