@@ -1,10 +1,26 @@
+import Stat from './Stat'
 import styles from './Stats.module.css'
 import { useGPXViewerStore } from '@/app/store/useGPXViewer.store'
 
 type StatOption = {
   label: string
   value: number | string
-  unit: string
+  unit?: string
+  valueColor?: string
+}
+
+function getGradientColor(gradient: number | null): string {
+  if (gradient === null) return '#8a8680'
+  const abs = Math.abs(gradient)
+  if (abs < 4) return '#4CAF50'
+  if (abs < 8) return '#FF9800'
+  return '#F44336'
+}
+
+function getGradientLabel(gradient: number | null): string {
+  if (gradient === null) return '—'
+  if (Math.abs(gradient) < 0.5) return `→ ${Math.abs(gradient)}%`
+  return gradient > 0 ? `↗ ${gradient}%` : `↘ ${Math.abs(gradient)}%`
 }
 
 export default function Stats() {
@@ -15,19 +31,17 @@ export default function Stats() {
     { label: 'velocidad', value: stats.speed ?? '—', unit: 'km/h' },
     { label: 'recorrido', value: stats.dist, unit: 'km' },
     { label: 'destino', value: stats.remain, unit: 'km' },
-    { label: 'inclinación', value: stats.gradient ?? '—', unit: '%' },
+    {
+      label: 'inclinación',
+      value: getGradientLabel(stats.gradient),
+      valueColor: getGradientColor(stats.gradient),
+    },
   ]
 
   return (
     <div className={styles.statsGrid}>
       {options.map((s) => (
-        <div key={s.label} className={styles.statCard}>
-          <div className={styles.statLabel}>{s.label}</div>
-          <div>
-            <span className={styles.statValue}>{s.value}</span>
-            <span className={styles.statUnit}>{s.unit}</span>
-          </div>
-        </div>
+        <Stat key={s.label} {...s} />
       ))}
     </div>
   )
