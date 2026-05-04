@@ -83,7 +83,6 @@ describe('fetchRouteFromORS', () => {
       .mockResolvedValueOnce({ ok: true, json: async () => mockElevationResponse } as Response)
 
     const result = await fetchRouteFromORS([madrid, barcelona])
-    console.log('🚀 ~ result:', result)
 
     expect(result[0].ele).toBe(650)
     expect(result[3].ele).toBe(12)

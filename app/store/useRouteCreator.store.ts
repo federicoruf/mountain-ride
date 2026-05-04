@@ -61,6 +61,7 @@ interface RouteCreatorState {
   mapInstance: L.Map | null
   isLoadingRoute: boolean
   routedPoints: RoutePoint[]
+  isEditingStart: boolean
 
   // Actions
   setMapInstance: (map: L.Map | null) => void
@@ -73,6 +74,10 @@ interface RouteCreatorState {
   exportGPX: () => void
   setPendingPoint: (point: RoutePoint | null) => void
   setHoverMarker: (point: RoutePoint | null) => void
+  replaceStart: (newStart: RoutePoint) => void
+  setEditingStart: (value: boolean) => void
+  focusPoint: (index: number) => void
+  highlightPoint: (index: number | null) => void
 }
 
 export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
@@ -86,6 +91,9 @@ export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
   routedPoints: [],
   mapInstance: null,
   isLoadingRoute: false,
+  isEditingStart: false,
+  focusedPoint: null,
+  highlightedPoint: null,
 
   // --- ACTIONS ---
   setMapInstance: (map) => {
@@ -213,5 +221,65 @@ export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
     } else {
       hoverMarker.setLatLng([point.lat, point.lng])
     }
+  },
+
+  replaceStart: async (newStart) => {
+    const { points: currentPoints, mapInstance } = get()
+    if (currentPoints.length === 0) return
+
+    const newPoints = [newStart, ...currentPoints.slice(1)]
+
+    set({ isLoadingRoute: true })
+
+    try {
+      const routedPoints = newPoints.length >= 2 ? await fetchRouteFromORS(newPoints) : newPoints
+
+      redrawRouteOnMap(routedPoints, mapInstance)
+
+      set({
+        points: newPoints,
+        routedPoints,
+        totalDistKm: totalDistanceKm(newPoints),
+        isLoadingRoute: false,
+      })
+    } catch {
+      redrawRouteOnMap(newPoints, mapInstance)
+      set({
+        points: newPoints,
+        totalDistKm: totalDistanceKm(newPoints),
+        isLoadingRoute: false,
+      })
+    }
+  },
+
+  setEditingStart: (value) => set({ isEditingStart: value }),
+
+  focusPoint: (index) => {
+    const { mapInstance, points } = get()
+    if (!mapInstance || !points[index]) return
+    mapInstance.setView([points[index].lat, points[index].lng], 17, { animate: true })
+  },
+
+  highlightPoint: (index) => {
+    markers.forEach((m, i) => {
+      const isEndpoint = i === 0 || i === get().points.length - 1
+      if (index === i) {
+        m.setStyle({
+          radius: 10,
+          fillColor: '#e8e4dc',
+          color: '#D84315',
+          weight: 2.5,
+          fillOpacity: 1,
+        })
+      } else {
+        m.setStyle({
+          radius: isEndpoint ? 7 : 5,
+          fillColor: '#2a881e',
+          color: '#e8e4dc',
+          weight: 2,
+          fillOpacity: 1,
+        })
+      }
+    })
   },
 }))

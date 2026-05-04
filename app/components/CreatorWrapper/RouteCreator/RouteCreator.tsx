@@ -11,17 +11,22 @@ import { useShallow } from 'zustand/shallow'
 import ElevationChart from '@/app/components/shared/ElevationChart/ElevationChart'
 
 function RouteCreatorContent() {
-  const { routedPoints, points, totalDistKm, setHoverMarker } = useRouteCreatorStore(
-    useShallow((state) => ({
-      routedPoints: state.routedPoints,
-      points: state.points,
-      totalDistKm: state.totalDistKm,
-      setHoverMarker: state.setHoverMarker,
-    })),
-  )
+  const { routedPoints, points, totalDistKm, isEditingStart, setHoverMarker } =
+    useRouteCreatorStore(
+      useShallow((state) => ({
+        routedPoints: state.routedPoints,
+        points: state.points,
+        totalDistKm: state.totalDistKm,
+        isEditingStart: state.isEditingStart,
+        setHoverMarker: state.setHoverMarker,
+      })),
+    )
 
   return (
     <div className={styles.wrapper}>
+      {isEditingStart && (
+        <div className={styles.mapHint}>toca el mapa para mover el punto de inicio</div>
+      )}
       <TopNav />
 
       <Toolbar />

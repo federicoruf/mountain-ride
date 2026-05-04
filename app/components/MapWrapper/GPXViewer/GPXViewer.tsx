@@ -27,30 +27,64 @@ import ElevationChart from '@/app/components/shared/ElevationChart/ElevationChar
 import { useShallow } from 'zustand/shallow'
 import OffRouteAlert from './OffRouteAlert/OffRouteAlert'
 import OfflineControl from './OfflineControl/OfflineControl'
+import { useSharedRouteStore } from '@/app/store/useSharedRoute.store'
 
 export default function GPXViewer() {
   const mapRef = useRef<HTMLDivElement>(null)
   const [isLocating, setIsLocating] = useState(() => Boolean(navigator?.geolocation))
+  const { pendingRoute, clearPendingRoute } = useSharedRouteStore(
+    useShallow((state) => ({
+      pendingRoute: state.pendingRoute,
+      clearPendingRoute: state.clearPendingRoute,
+    })),
+  )
 
   const {
     gpsStatus,
     routePoints,
     totalDist,
+    mapInstance,
     setMapInstance,
     setHoverMarker,
     setOfflineTileLayer,
     refreshStorageInfo,
+    loadRoute,
   } = useGPXViewerStore(
     useShallow((state) => ({
       gpsStatus: state.gpsStatus,
       routePoints: state.routePoints,
       totalDist: state.totalDist,
+      mapInstance: state.mapInstance,
       setMapInstance: state.setMapInstance,
       setHoverMarker: state.setHoverMarker,
       setOfflineTileLayer: state.setOfflineTileLayer,
       refreshStorageInfo: state.refreshStorageInfo,
+      loadRoute: state.loadRoute,
     })),
   )
+
+  useEffect(() => {
+    if (!pendingRoute || pendingRoute.length < 2 || !mapInstance) {
+      return
+    }
+
+    const apply = () => {
+      loadRoute(pendingRoute)
+      clearPendingRoute()
+    }
+
+    if (routePoints.length > 0) {
+      const confirmed = window.confirm('¿Quieres reemplazar la ruta actual con la ruta creada?')
+      if (confirmed) {
+        apply()
+      } else {
+        clearPendingRoute()
+      }
+    } else {
+      apply()
+    }
+  }, [pendingRoute, mapInstance])
+
   useEffect(() => {
     if (!mapRef.current) return
 
