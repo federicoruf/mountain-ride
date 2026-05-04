@@ -41,7 +41,6 @@ interface GPXViewerState {
   offlineProgress: number
   offlineStoredTiles: number
 
-  // Acciones (las funciones que modifican el estado)
   setMapInstance: (map: L.Map | null) => void
   handleFile: (file: File) => void
   startGPS: () => void
@@ -50,6 +49,7 @@ interface GPXViewerState {
   reset: () => void
   setFollowing: (value: boolean) => void
   setHoverMarker: (point: RoutePoint | null) => void
+  loadRoute: (pts: RoutePoint[]) => void
 
   // Offline actions
   setOfflineTileLayer: (layer: TileLayerOffline | null) => void
@@ -364,5 +364,30 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
     } catch {
       set({ offlineStatus: 'error' })
     }
+  },
+
+  loadRoute: (pts: RoutePoint[]) => {
+    const { mapInstance } = get()
+    if (!mapInstance) return
+
+    if (routeLayer) mapInstance.removeLayer(routeLayer)
+    routeLayer = L.polyline(
+      pts.map((p) => [p.lat, p.lng]),
+      { color: '#D84315', weight: 3, opacity: 1 },
+    ).addTo(mapInstance)
+    mapInstance.fitBounds(routeLayer.getBounds(), { padding: [40, 40] })
+
+    const dist = totalDistanceKm(pts)
+    set((state) => ({
+      routePoints: pts,
+      totalDist: dist,
+      fileName: 'ruta creada',
+      stats: {
+        ...state.stats,
+        remain: parseFloat(dist.toFixed(1)),
+        dist: 0,
+        progress: 0,
+      },
+    }))
   },
 }))
