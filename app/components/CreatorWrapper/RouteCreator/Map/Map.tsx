@@ -10,15 +10,33 @@ import { useShallow } from 'zustand/shallow'
 export default function Map() {
   const mapRef = useRef<HTMLDivElement>(null)
 
-  const { points, addPoint, setPendingPoint, setMapInstance } = useRouteCreatorStore(
+  const {
+    points,
+    mapInstance,
+    addPoint,
+    setPendingPoint,
+    setMapInstance,
+    isEditingStart,
+    setEditingStart,
+    replaceStart,
+  } = useRouteCreatorStore(
     useShallow((state) => ({
       points: state.points,
+      mapInstance: state.mapInstance,
       addPoint: state.addPoint,
       setPendingPoint: state.setPendingPoint,
       setMapInstance: state.setMapInstance,
+      isEditingStart: state.isEditingStart,
+      setEditingStart: state.setEditingStart,
+      replaceStart: state.replaceStart,
     })),
   )
   const pointsRef = useRef(points)
+  const isEditingStartRef = useRef(isEditingStart)
+
+  useEffect(() => {
+    isEditingStartRef.current = isEditingStart
+  }, [isEditingStart])
 
   useEffect(() => {
     pointsRef.current = points
@@ -34,11 +52,18 @@ export default function Map() {
     }).addTo(map)
     L.control.zoom({ position: 'bottomright' }).addTo(map)
 
-    // Guardamos la instancia de Leaflet en Zustand
+    // Save the Leaflet instance in Zustand
     setMapInstance(map)
 
     map.on('click', (e: L.LeafletMouseEvent) => {
       const newPoint = { lat: e.latlng.lat, lng: e.latlng.lng, ele: 0 }
+
+      if (isEditingStartRef.current) {
+        replaceStart(newPoint)
+        setEditingStart(false)
+        return
+      }
+
       if (pointsRef.current.length < 2) {
         addPoint(newPoint, 'destination')
       } else {
@@ -49,10 +74,31 @@ export default function Map() {
     const observer = new ResizeObserver(() => map.invalidateSize())
     observer.observe(mapRef.current)
 
-    return () => {
-      observer.disconnect()
-      map.remove()
-      setMapInstance(null)
+    if (navigator.geolocation) {
+      let isMounted = true
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (!isMounted) {
+            return
+          }
+          const { latitude: lat, longitude: lng } = pos.coords
+          map.setView([lat, lng], 15, { animate: true })
+          if (pointsRef.current.length === 0) {
+            addPoint({ lat, lng, ele: 0 }, 'destination')
+          }
+        },
+        () => console.info('GPS no disponible, usando posición por defecto'),
+        { enableHighAccuracy: true, timeout: 10000 },
+      )
+
+      // cleanup
+      return () => {
+        isMounted = false
+        observer.disconnect()
+        map.remove()
+        setMapInstance(null)
+      }
     }
   }, [setMapInstance])
 

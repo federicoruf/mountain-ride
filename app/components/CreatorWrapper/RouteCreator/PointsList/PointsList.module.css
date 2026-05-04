@@ -68,3 +68,34 @@
   color: #e8e4dc;
   border-color: #8a8680;
 }
+
+.actions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.editBtn {
+  font-size: 13px;
+  color: #8a8680;
+  background: transparent;
+  border: 0.5px solid #2e2d2b;
+  padding: 2px 8px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.editBtn:hover {
+  color: #e8e4dc;
+  border-color: #8a8680;
+}
+
+.editBtnActive {
+  font-size: 13px;
+  color: #d84315;
+  background: transparent;
+  border: 0.5px solid #d84315;
+  padding: 2px 8px;
+  cursor: pointer;
+  line-height: 1;
+}
