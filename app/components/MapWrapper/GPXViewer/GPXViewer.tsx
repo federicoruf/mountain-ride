@@ -126,7 +126,7 @@ export default function GPXViewer() {
 
       <Dropzone />
       <OfflineControl />
-      <div className={styles.mapShell}>
+      <div className={styles.mapShell} data-testid="navigation-map">
         {isLocating && <div className={styles.loadingOverlay}>Localizando…</div>}
         <div
           ref={mapRef}

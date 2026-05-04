@@ -1,6 +1,7 @@
 // app/layout.tsx
 import { Barlow, Barlow_Condensed } from 'next/font/google'
 import './globals.css'
+import { Metadata } from 'next'
 
 const barlow = Barlow({
   subsets: ['latin'],
@@ -13,6 +14,11 @@ const barlowCondensed = Barlow_Condensed({
   weight: ['500', '600', '700'],
   variable: '--font-barlow-condensed',
 })
+
+export const metadata: Metadata = {
+  title: 'GPX Mountain Guide',
+  description: 'Tu guía de rutas de montaña',
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

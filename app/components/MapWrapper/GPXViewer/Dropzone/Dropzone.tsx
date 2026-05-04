@@ -52,6 +52,7 @@ export default function Dropzone() {
         type="file"
         accept=".gpx"
         style={{ display: 'none' }}
+        data-testid="gpx-input-file"
         onChange={(e) => {
           const f = e.target.files?.[0]
           if (f) handleFile(f)
