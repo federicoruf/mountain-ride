@@ -429,7 +429,7 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
       },
     }))
   },
-  
+
   setMapMaximized: (value) => {
     set({ isMapMaximized: value })
   },
