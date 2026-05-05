@@ -20,6 +20,7 @@ let userMarker: L.Marker | null = null
 let watchId: number | null = null
 let hoverMarker: L.CircleMarker | null = null
 let prevUserPos: RoutePoint | null = null
+let stillTimer: ReturnType<typeof setTimeout> | null = null
 
 type OfflineStatus = 'idle' | 'downloading' | 'done' | 'error'
 
@@ -34,6 +35,7 @@ interface GPXViewerState {
   fileName: string | null
   mapInstance: L.Map | null
   isFollowing: boolean
+  isMapMaximized: boolean
 
   // Offline state
   offlineTileLayer: TileLayerOffline | null
@@ -50,6 +52,7 @@ interface GPXViewerState {
   reset: () => void
   setFollowing: (value: boolean) => void
   setHoverMarker: (point: RoutePoint | null) => void
+  setMapMaximized: (value: boolean) => void
 
   // Offline actions
   setOfflineTileLayer: (layer: TileLayerOffline | null) => void
@@ -69,6 +72,7 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
   gpsStatus: 'inactive',
   fileName: null,
   mapInstance: null,
+  isMapMaximized: false,
 
   // Offline initial state
   offlineTileLayer: null,
@@ -84,9 +88,16 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
   },
 
   stopGPS: () => {
-    if (watchId !== null) navigator.geolocation.clearWatch(watchId)
+    if (watchId !== null) {
+      navigator.geolocation.clearWatch(watchId)
+    }
+    if (stillTimer) {
+      clearTimeout(stillTimer)
+      stillTimer = null
+    }
     watchId = null
-    set({ isTracking: false, gpsStatus: 'inactive', isFollowing: false })
+    prevUserPos = null
+    set({ isTracking: false, gpsStatus: 'inactive', isFollowing: false, isMapMaximized: false })
   },
 
   reset: () => {
@@ -170,6 +181,24 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
       (pos) => {
         const { latitude: lat, longitude: lng, altitude, speed } = pos.coords
 
+        const speedKmh = speed ? speed * 3.6 : 0
+
+        if (speedKmh >= 3) {
+          if (stillTimer) {
+            clearTimeout(stillTimer)
+            stillTimer = null
+          }
+          set({ isMapMaximized: true })
+        } else {
+          // Quieto — esperar 10 segundos antes de minimizar
+          if (!stillTimer) {
+            stillTimer = setTimeout(() => {
+              set({ isMapMaximized: false })
+              stillTimer = null
+            }, 10000)
+          }
+        }
+
         set((state) => ({
           gpsStatus: 'active',
           stats: {
@@ -251,7 +280,9 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
 
   centerMap: () => {
     const { mapInstance } = get()
-    if (!mapInstance) return
+    if (!mapInstance) {
+      return
+    }
 
     if (userMarker) {
       mapInstance.setView(userMarker.getLatLng(), 15, { animate: true })
@@ -264,7 +295,9 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
 
   setHoverMarker: (point: RoutePoint | null) => {
     const { mapInstance } = get()
-    if (!mapInstance) return
+    if (!mapInstance) {
+      return
+    }
     if (!point) {
       if (hoverMarker) {
         hoverMarker.remove()
@@ -300,10 +333,14 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
 
   downloadRouteTiles: async () => {
     const { mapInstance, offlineTileLayer } = get()
-    if (!mapInstance || !offlineTileLayer || !routeLayer) return
+    if (!mapInstance || !offlineTileLayer || !routeLayer) {
+      return
+    }
 
     const bounds = routeLayer.getBounds()
-    if (!bounds.isValid()) return
+    if (!bounds.isValid()) {
+      return
+    }
 
     // Zoom levels for mountain biking
     const zoomLevels = [13, 14, 15, 16]
@@ -316,7 +353,9 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
       return offlineTileLayer.getTileUrls(pixelBounds, zoom)
     })
 
-    if (allTiles.length === 0) return
+    if (allTiles.length === 0) {
+      return
+    }
 
     set({ offlineStatus: 'downloading', offlineProgress: 0 })
 
@@ -364,5 +403,9 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
     } catch {
       set({ offlineStatus: 'error' })
     }
+  },
+
+  setMapMaximized: (value) => {
+    set({ isMapMaximized: value })
   },
 }))

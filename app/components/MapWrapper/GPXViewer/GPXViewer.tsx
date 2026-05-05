@@ -2,7 +2,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import L from 'leaflet'
+import L, { map } from 'leaflet'
 import { tileLayerOffline } from 'leaflet.offline'
 import 'leaflet/dist/leaflet.css'
 import styles from './GPXViewer.module.css'
@@ -36,21 +36,28 @@ export default function GPXViewer() {
     gpsStatus,
     routePoints,
     totalDist,
+    isMapMaximized,
+    mapInstance,
     setMapInstance,
     setHoverMarker,
     setOfflineTileLayer,
     refreshStorageInfo,
+    setMapMaximized,
   } = useGPXViewerStore(
     useShallow((state) => ({
       gpsStatus: state.gpsStatus,
       routePoints: state.routePoints,
       totalDist: state.totalDist,
+      isMapMaximized: state.isMapMaximized,
+      mapInstance: state.mapInstance,
       setMapInstance: state.setMapInstance,
       setHoverMarker: state.setHoverMarker,
       setOfflineTileLayer: state.setOfflineTileLayer,
       refreshStorageInfo: state.refreshStorageInfo,
+      setMapMaximized: state.setMapMaximized,
     })),
   )
+
   useEffect(() => {
     if (!mapRef.current) return
 
@@ -118,6 +125,17 @@ export default function GPXViewer() {
     }
   }, [setMapInstance, setOfflineTileLayer, refreshStorageInfo])
 
+  useEffect(() => {
+    if (!mapInstance) return
+
+    // Esperar múltiples frames para que el CSS se aplique completamente
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        ;(mapInstance as L.Map).invalidateSize({ pan: false })
+      })
+    })
+  }, [isMapMaximized, mapInstance])
+
   return (
     <div className={styles.wrapper}>
       <div className={styles.topbar}>
@@ -128,12 +146,15 @@ export default function GPXViewer() {
       <OfflineControl />
       <div className={styles.mapShell}>
         {isLocating && <div className={styles.loadingOverlay}>Localizando…</div>}
-        <div
-          ref={mapRef}
-          className={styles.mapContainer}
-          style={{ opacity: isLocating ? 0 : 1, transition: 'opacity 200ms ease' }}
-        ></div>
+        <div className={isMapMaximized ? styles.mapContainerMaximized : styles.mapContainer}>
+          <div ref={mapRef} style={{ width: '100%', height: '100%' }}></div>
+        </div>
       </div>
+      {isMapMaximized && (
+        <button className={styles.closeMaximized} onClick={() => setMapMaximized(false)}>
+          ✕ minimizar
+        </button>
+      )}
       <ElevationChart
         routePoints={routePoints}
         totalDist={totalDist}
