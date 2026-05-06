@@ -6,13 +6,13 @@ import 'leaflet/dist/leaflet.css'
 import styles from './Map.module.css'
 import { useRouteCreatorStore } from '@/app/store/useRouteCreator.store'
 import { useShallow } from 'zustand/shallow'
+import * as Sentry from '@sentry/nextjs'
 
 export default function Map() {
   const mapRef = useRef<HTMLDivElement>(null)
 
   const {
     points,
-    mapInstance,
     addPoint,
     setPendingPoint,
     setMapInstance,
@@ -22,7 +22,6 @@ export default function Map() {
   } = useRouteCreatorStore(
     useShallow((state) => ({
       points: state.points,
-      mapInstance: state.mapInstance,
       addPoint: state.addPoint,
       setPendingPoint: state.setPendingPoint,
       setMapInstance: state.setMapInstance,
@@ -82,7 +81,27 @@ export default function Map() {
           if (!isMounted) {
             return
           }
-          const { latitude: lat, longitude: lng } = pos.coords
+
+          const { latitude: lat, longitude: lng, altitude, accuracy } = pos.coords
+
+          // 📊 Log: GPS location acquired
+          Sentry.captureMessage('GPS location acquired', {
+            level: 'info',
+            contexts: {
+              gps: {
+                latitude: lat,
+                longitude: lng,
+                accuracy: accuracy,
+                altitude: altitude,
+                timestamp: new Date().toISOString(),
+              },
+            },
+            tags: {
+              component: 'Map',
+              feature: 'gps_location',
+            },
+          })
+
           map.setView([lat, lng], 15, { animate: true })
           if (pointsRef.current.length === 0) {
             addPoint({ lat, lng, ele: 0 }, 'destination')

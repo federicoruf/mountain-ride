@@ -1,4 +1,5 @@
 import type { RoutePoint } from './RoutePoint.entity'
+import * as Sentry from '@sentry/nextjs'
 
 export function exportToGPX(points: RoutePoint[], routeName = 'Mi Ruta'): string {
   const now = new Date().toISOString()
@@ -32,12 +33,49 @@ ${trkpts}
 }
 
 export function downloadGPX(points: RoutePoint[], routeName = 'mi-ruta'): void {
-  const xml = exportToGPX(points, routeName)
-  const blob = new Blob([xml], { type: 'application/gpx+xml' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `${routeName}.gpx`
-  a.click()
-  URL.revokeObjectURL(url)
+  try {
+    const xml = exportToGPX(points, routeName)
+    const blob = new Blob([xml], { type: 'application/gpx+xml' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${routeName}.gpx`
+    a.click()
+    URL.revokeObjectURL(url)
+
+    Sentry.captureMessage('GPX exported successfully', {
+      level: 'info',
+      contexts: {
+        export: {
+          point_count: points.length,
+          file_name: routeName,
+          has_elevation_data: points.every((p) => p.ele !== 0),
+          elevation_range: {
+            min: Math.min(...points.map((p) => p.ele)),
+            max: Math.max(...points.map((p) => p.ele)),
+          },
+        },
+      },
+      tags: {
+        component: 'gpxExporter',
+        action: 'export_gpx',
+      },
+    })
+  } catch (error) {
+    // ❌ Log: GPX export error
+    Sentry.captureException(error, {
+      level: 'error',
+      contexts: {
+        export: {
+          point_count: points.length,
+          file_name: routeName,
+        },
+      },
+      tags: {
+        component: 'gpxExporter',
+        action: 'export_gpx',
+        error: 'true',
+      },
+    })
+  }
 }
