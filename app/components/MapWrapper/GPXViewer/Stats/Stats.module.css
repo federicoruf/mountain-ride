@@ -8,7 +8,7 @@
 }
 
 .statCard {
-  padding: 14px;
+  padding: 4px;
   background: #161719;
 }
 
@@ -24,7 +24,7 @@
 
 .statValue {
   font-family: var(--font-barlow-condensed), monospace;
-  font-size: 28px;
+  font-size: 20px;
   font-weight: 700;
   color: #e8e4dc;
   line-height: 1;
