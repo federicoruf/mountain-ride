@@ -19,7 +19,9 @@ export function totalDistanceKm(points: RoutePoint[]): number {
 export function distancePointToSegmentMeters(p: RoutePoint, a: RoutePoint, b: RoutePoint): number {
   const dx = b.lat - a.lat
   const dy = b.lng - a.lng
-  if (dx === 0 && dy === 0) return haversineKm(p, a) * 1000
+  if (dx === 0 && dy === 0) {
+    return haversineKm(p, a) * 1000
+  }
   let t = ((p.lat - a.lat) * dx + (p.lng - a.lng) * dy) / (dx * dx + dy * dy)
   t = Math.max(0, Math.min(1, t))
   return haversineKm(p, { lat: a.lat + t * dx, lng: a.lng + t * dy, ele: 0 }) * 1000
@@ -43,7 +45,9 @@ export function nearestSegment(
 
 export function calcGradientPct(from: RoutePoint, to: RoutePoint): number {
   const distM = haversineKm(from, to) * 1000
-  if (distM < 1) return 0
+  if (distM < 1) {
+    return 0
+  }
   const eleDiff = to.ele - from.ele
   return (eleDiff / distM) * 100
 }

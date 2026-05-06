@@ -169,6 +169,7 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
     const id = navigator.geolocation.watchPosition(
       (pos) => {
         const { latitude: lat, longitude: lng, altitude, speed } = pos.coords
+        console.log('GPS altitude:', altitude, 'accuracy:', pos.coords.altitudeAccuracy)
 
         set((state) => ({
           gpsStatus: 'active',

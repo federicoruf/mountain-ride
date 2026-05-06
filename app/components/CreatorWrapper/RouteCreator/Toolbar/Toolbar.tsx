@@ -24,6 +24,7 @@ export default function Toolbar() {
   const handleNavigate = () => {
     if (routedPoints.length < 2) return
     setPendingRoute(routedPoints)
+    console.log("🚀 ~ handleNavigate ~ routedPoints:", routedPoints)
     router.push('/')
   }
 
