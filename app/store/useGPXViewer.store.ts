@@ -13,6 +13,7 @@ import {
   getStorageLength,
   truncate,
 } from 'leaflet.offline'
+import * as Sentry from '@sentry/nextjs'
 
 // Because these variables are here, modifying them do not affect re-renders
 let routeLayer: L.Polyline | null = null
@@ -180,6 +181,20 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
     const id = navigator.geolocation.watchPosition(
       (pos) => {
         const { latitude: lat, longitude: lng, altitude, speed } = pos.coords
+
+        Sentry.addBreadcrumb({
+          category: 'gps',
+          message: 'GPS position received',
+          level: 'info',
+          data: {
+            lat,
+            lng,
+            altitude,
+            altitudeAccuracy: pos.coords.altitudeAccuracy,
+            speed,
+            accuracy: pos.coords.accuracy,
+          },
+        })
 
         const speedKmh = speed ? speed * 3.6 : 0
 

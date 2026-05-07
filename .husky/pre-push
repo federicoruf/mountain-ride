@@ -1,2 +1,3 @@
 pnpm test:run
 pnpm format
+pnpm knip
