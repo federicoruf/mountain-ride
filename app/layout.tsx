@@ -1,11 +1,6 @@
 // app/layout.tsx
 import { Barlow, Barlow_Condensed } from 'next/font/google'
-import { initSentry } from '@/sentry.config'
 import './globals.css'
-
-if (typeof window !== 'undefined') {
-  initSentry()
-}
 
 const barlow = Barlow({
   subsets: ['latin'],
