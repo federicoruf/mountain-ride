@@ -90,7 +90,9 @@ export default function GPXViewer() {
   }, [pendingRoute, mapInstance])
 
   useEffect(() => {
-    if (!mapRef.current) return
+    if (!mapRef.current) {
+      return
+    }
 
     let isAlive = true
     let userLocationMarker: L.Marker | null = null
@@ -114,9 +116,14 @@ export default function GPXViewer() {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          if (!isAlive) return
+          if (!isAlive) {
+            return
+          }
+
           const container = map.getContainer()
-          if (!container?.isConnected) return
+          if (!container?.isConnected) {
+            return
+          }
 
           const { latitude: lat, longitude: lng } = pos.coords
           map.setView([lat, lng], 15, { animate: true })
@@ -157,7 +164,9 @@ export default function GPXViewer() {
   }, [setMapInstance, setOfflineTileLayer, refreshStorageInfo])
 
   useEffect(() => {
-    if (!mapInstance) return
+    if (!mapInstance) {
+      return
+    }
 
     // Esperar múltiples frames para que el CSS se aplique completamente
     requestAnimationFrame(() => {

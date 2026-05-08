@@ -25,6 +25,7 @@ let hoverMarker: L.CircleMarker | null = null
 let prevUserPos: RoutePoint | null = null
 let stillTimer: ReturnType<typeof setTimeout> | null = null
 let lastFetchedLocation: RoutePoint | null = null
+let manualLockTimer: ReturnType<typeof setTimeout> | null = null
 
 type OfflineStatus = 'idle' | 'downloading' | 'done' | 'error'
 
@@ -227,7 +228,9 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
             clearTimeout(stillTimer)
             stillTimer = null
           }
-          set({ isMapMaximized: true })
+          if (!manualLockTimer) {
+            set({ isMapMaximized: true })
+          }
         } else {
           // Quieto — esperar 10 segundos antes de minimizar
           if (!stillTimer) {
@@ -473,5 +476,24 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
 
   setMapMaximized: (value) => {
     set({ isMapMaximized: value })
+
+    // Si el usuario minimiza manualmente...
+    if (value === false) {
+      // Limpiamos cualquier bloqueo anterior
+      if (manualLockTimer) {
+        clearTimeout(manualLockTimer)
+      }
+
+      // Creamos un bloqueo de 10 segundos (ajusta el tiempo a tu gusto)
+      manualLockTimer = setTimeout(() => {
+        manualLockTimer = null
+      }, 10000)
+    } else {
+      // Si maximiza manualmente, liberamos el bloqueo para que la lógica automática siga
+      if (manualLockTimer) {
+        clearTimeout(manualLockTimer)
+        manualLockTimer = null
+      }
+    }
   },
 }))
