@@ -3,7 +3,7 @@ import L from 'leaflet'
 import { RoutePoint } from '@/core/domain/route/RoutePoint.entity'
 import { Stats } from '@/core/domain/route/Stats.vo'
 import { GpsStatus } from '@/core/domain/route/GpsStatus.vo'
-import { totalDistanceKm, calcGradientPct } from '@/core/domain/route/geo'
+import { totalDistanceKm, calcGradientPct, haversineKm } from '@/core/domain/route/geo'
 import { updateRouteTracking } from '@/core/application/usecases/updateRouteTracking'
 import { parseGPX } from '@/core/domain/route/gpxParser'
 import {
@@ -14,6 +14,8 @@ import {
   truncate,
 } from 'leaflet.offline'
 import * as Sentry from '@sentry/nextjs'
+import { getElevation } from '@/core/infrastructure/elevation/openMeteo'
+import { MIN_DISTANCE_METERS_UPDATE } from '../constants'
 
 // Because these variables are here, modifying them do not affect re-renders
 let routeLayer: L.Polyline | null = null
@@ -22,6 +24,7 @@ let watchId: number | null = null
 let hoverMarker: L.CircleMarker | null = null
 let prevUserPos: RoutePoint | null = null
 let stillTimer: ReturnType<typeof setTimeout> | null = null
+let lastFetchedLocation: RoutePoint | null = null
 
 type OfflineStatus = 'idle' | 'downloading' | 'done' | 'error'
 
@@ -179,8 +182,29 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
     set({ gpsStatus: 'searching' })
 
     const id = navigator.geolocation.watchPosition(
-      (pos) => {
+      async (pos) => {
         const { latitude: lat, longitude: lng, altitude, speed } = pos.coords
+
+        // --- LÓGICA DE CACHÉ DE ALTITUD ---
+        let finalAltitude: number | null = null
+        const currentPosForCache = { lat, lng, ele: 0 }
+
+        if (
+          lastFetchedLocation &&
+          haversineKm(lastFetchedLocation, currentPosForCache) < MIN_DISTANCE_METERS_UPDATE
+        ) {
+          // Usamos la altitud guardada en caché
+          finalAltitude = lastFetchedLocation.ele
+        } else {
+          // Si no hay caché o se movió > 20m, llamamos a la API
+          const altitudeTerrain = await getElevation(lat, lng)
+          // Si la API falla, intentamos usar la del GPS o la última de la caché
+          finalAltitude = altitudeTerrain ?? altitude ?? lastFetchedLocation?.ele ?? null
+
+          if (finalAltitude !== null) {
+            lastFetchedLocation = { lat, lng, ele: finalAltitude }
+          }
+        }
 
         Sentry.addBreadcrumb({
           category: 'gps',
@@ -189,8 +213,8 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
           data: {
             lat,
             lng,
-            altitude,
-            altitudeAccuracy: pos.coords.altitudeAccuracy,
+            altitude: altitude !== null ? altitude : 'sin_datos',
+            lastFetchedLocation,
             speed,
             accuracy: pos.coords.accuracy,
           },
@@ -280,10 +304,12 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
       },
       (err) => {
         set({ gpsStatus: 'error' })
-        console.error('GPS Error:', {
-          code: err.code,
-          message: err.message,
-          error: err,
+        console.error('GPS Error Detallado:', err.message) // Usa err.message directamente
+
+        // Opcional: Reportar a Sentry el error real de hardware
+        Sentry.captureException(err, {
+          tags: { context: 'geolocation_watch' },
+          extra: { code: err.code },
         })
       },
       { enableHighAccuracy: true, maximumAge: 2000 },

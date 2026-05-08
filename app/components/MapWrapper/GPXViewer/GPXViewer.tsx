@@ -2,7 +2,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import L, { map } from 'leaflet'
+import L from 'leaflet'
 import { tileLayerOffline } from 'leaflet.offline'
 import 'leaflet/dist/leaflet.css'
 import styles from './GPXViewer.module.css'
