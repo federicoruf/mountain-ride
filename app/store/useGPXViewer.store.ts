@@ -184,6 +184,7 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
 
     const id = navigator.geolocation.watchPosition(
       async (pos) => {
+        // this altitude in moviles is comming as null
         const { latitude: lat, longitude: lng, altitude, speed } = pos.coords
 
         // --- LÓGICA DE CACHÉ DE ALTITUD ---
@@ -245,7 +246,7 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
           gpsStatus: 'active',
           stats: {
             ...state.stats,
-            alt: altitude ? Math.round(altitude) : null,
+            alt: finalAltitude ? Math.round(finalAltitude) : null,
             speed: speed ? parseFloat((speed * 3.6).toFixed(1)) : null,
           },
         }))
@@ -271,7 +272,7 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
           mapInstance.setView([lat, lng], mapInstance.getZoom(), { animate: true })
         }
 
-        const userPos: RoutePoint = { lat, lng, ele: altitude ?? 0 }
+        const userPos: RoutePoint = { lat, lng, ele: finalAltitude ?? 0 }
 
         const gradient = prevUserPos ? calcGradientPct(prevUserPos, userPos) : null
         prevUserPos = userPos
