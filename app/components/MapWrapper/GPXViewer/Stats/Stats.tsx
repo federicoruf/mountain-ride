@@ -10,16 +10,26 @@ type StatOption = {
 }
 
 function getGradientColor(gradient: number | null): string {
-  if (gradient === null) return '#8a8680'
+  if (gradient === null) {
+    return '#8a8680'
+  }
   const abs = Math.abs(gradient)
-  if (abs < 4) return '#4CAF50'
-  if (abs < 8) return '#FF9800'
+  if (abs < 4) {
+    return '#4CAF50'
+  }
+  if (abs < 8) {
+    return '#FF9800'
+  }
   return '#F44336'
 }
 
 function getGradientLabel(gradient: number | null): string {
-  if (gradient === null) return '—'
-  if (Math.abs(gradient) < 0.5) return `→ ${Math.abs(gradient)}%`
+  if (gradient === null) {
+    return '—'
+  }
+  if (Math.abs(gradient) < 0.5) {
+    return `→ ${Math.abs(gradient)}%`
+  }
   return gradient > 0 ? `↗ ${gradient}%` : `↘ ${Math.abs(gradient)}%`
 }
 

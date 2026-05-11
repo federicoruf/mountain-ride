@@ -251,7 +251,9 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
           },
         }))
 
-        if (!mapInstance) return
+        if (!mapInstance) {
+          return
+        }
 
         const icon = L.divIcon({
           className: '',
@@ -276,6 +278,16 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
 
         const gradient = prevUserPos ? calcGradientPct(prevUserPos, userPos) : null
         prevUserPos = userPos
+
+        Sentry.addBreadcrumb({
+          category: 'gps',
+          message: 'Calculated gradient and user position',
+          level: 'info',
+          data: {
+            gradient,
+            userPos,
+          },
+        })
 
         const currentRoutePoints = get().routePoints
 
