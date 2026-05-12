@@ -1,4 +1,5 @@
 import type { RoutePoint } from './RoutePoint.entity'
+import * as Sentry from '@sentry/nextjs'
 
 export function haversineKm(a: RoutePoint, b: RoutePoint): number {
   const R = 6371
@@ -43,7 +44,32 @@ export function nearestSegment(
 
 export function calcGradientPct(from: RoutePoint, to: RoutePoint): number {
   const distM = haversineKm(from, to) * 1000
-  if (distM < 1) return 0
+
+  Sentry.addBreadcrumb({
+    category: 'gps',
+    message: 'Calculate haversineKm',
+    level: 'info',
+    data: {
+      from,
+      to,
+      distM,
+    },
+  })
+
+  if (distM < 1) {
+    return 0
+  }
   const eleDiff = to.ele - from.ele
+
+  Sentry.addBreadcrumb({
+    category: 'gps',
+    message: 'Calculate haversineKm',
+    level: 'info',
+    data: {
+      eleDiff,
+      distM,
+    },
+  })
+
   return (eleDiff / distM) * 100
 }

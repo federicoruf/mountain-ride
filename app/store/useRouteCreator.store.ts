@@ -13,7 +13,9 @@ let markers: L.CircleMarker[] = []
 let hoverMarker: L.CircleMarker | null = null
 
 const redrawRouteOnMap = (pts: RoutePoint[], map: L.Map | null) => {
-  if (!map) return
+  if (!map) {
+    return
+  }
 
   markers.forEach((m) => map.removeLayer(m))
   markers = []
@@ -23,7 +25,9 @@ const redrawRouteOnMap = (pts: RoutePoint[], map: L.Map | null) => {
     routeLayer = null
   }
 
-  if (pts.length === 0) return
+  if (pts.length === 0) {
+    return
+  }
 
   if (pts.length > 1) {
     routeLayer = L.polyline(
@@ -202,7 +206,9 @@ export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
 
   setHoverMarker: (point) => {
     const { mapInstance } = get()
-    if (!mapInstance) return
+    if (!mapInstance) {
+      return
+    }
     if (!point) {
       if (hoverMarker) {
         hoverMarker.remove()
@@ -225,7 +231,9 @@ export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
 
   replaceStart: async (newStart) => {
     const { points: currentPoints, mapInstance } = get()
-    if (currentPoints.length === 0) return
+    if (currentPoints.length === 0) {
+      return
+    }
 
     const newPoints = [newStart, ...currentPoints.slice(1)]
 
@@ -252,7 +260,9 @@ export const useRouteCreatorStore = create<RouteCreatorState>((set, get) => ({
     }
   },
 
-  setEditingStart: (value) => set({ isEditingStart: value }),
+  setEditingStart: (value) => {
+    set({ isEditingStart: value })
+  },
 
   focusPoint: (index) => {
     const { mapInstance, points } = get()
