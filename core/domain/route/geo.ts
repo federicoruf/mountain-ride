@@ -63,7 +63,7 @@ export function calcGradientPct(from: RoutePoint, to: RoutePoint): number {
 
   Sentry.addBreadcrumb({
     category: 'gps',
-    message: 'Calculate haversineKm',
+    message: 'Calculate haversineKm - eleDiff',
     level: 'info',
     data: {
       eleDiff,

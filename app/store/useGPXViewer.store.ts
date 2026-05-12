@@ -203,6 +203,20 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
           // Si la API falla, intentamos usar la del GPS o la última de la caché
           finalAltitude = altitudeTerrain ?? altitude ?? lastFetchedLocation?.ele ?? null
 
+          Sentry.addBreadcrumb({
+            category: 'gps',
+            message: 'GPS altitudes',
+            level: 'info',
+            data: {
+              lat,
+              lng,
+              altitude,
+              altitudeTerrain,
+              lastFetchedLocation,
+              accuracy: pos.coords.accuracy,
+            },
+          })
+
           if (finalAltitude !== null) {
             lastFetchedLocation = { lat, lng, ele: finalAltitude }
           }
