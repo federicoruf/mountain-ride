@@ -2,34 +2,30 @@
 'use client'
 import { useGPXViewerStore } from '@/app/store/useGPXViewer.store'
 import { useShallow } from 'zustand/shallow'
+import styles from './GpsDebugOverlay.module.css'
 
 export default function GpsDebugOverlay() {
-  const { stats, currentPos, routePoints } = useGPXViewerStore(
+  const { stats, isMapMaximized, currentPos, routePoints } = useGPXViewerStore(
     useShallow((s) => ({
       stats: s.stats,
+      isMapMaximized: s.isMapMaximized,
       routePoints: s.routePoints,
       currentPos: s.currentPos,
     })),
   )
-  if (process.env.NEXT_PUBLIC_VERCEL_ENV === 'production') return null
+  if (process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview' && isMapMaximized) {
+    return (
+      <div className={styles.overlay}>
+        <div>↗️ {stats?.alt ?? '—'},</div>
+        <div>⚡ {stats.speed ?? '—'} km/h</div>
+        <div>📍 {stats.dist ?? '—'} kms</div>
+        <div>⛰️ {stats.gradient} </div>
+      </div>
+    )
+  }
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        bottom: 90,
-        right: 8,
-        background: 'rgba(0,0,0,0.80)',
-        color: '#00ff88',
-        fontFamily: 'monospace',
-        fontSize: 11,
-        padding: '8px 12px',
-        borderRadius: 8,
-        zIndex: 9999,
-        pointerEvents: 'none',
-        lineHeight: 1.7,
-      }}
-    >
+    <div className={styles.overlay}>
       <div>
         📍 {currentPos?.lat.toFixed(5)}, {currentPos?.lng.toFixed(5)}
       </div>

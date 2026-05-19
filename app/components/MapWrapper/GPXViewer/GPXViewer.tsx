@@ -28,16 +28,10 @@ import { useShallow } from 'zustand/shallow'
 import OffRouteAlert from './OffRouteAlert/OffRouteAlert'
 import OfflineControl from './OfflineControl/OfflineControl'
 import { useSharedRouteStore } from '@/app/store/useSharedRoute.store'
-import GpsDebugOverlay from '@/app/components/shared/GpsDebugOverlay/GpsDebugOverlay'
-import { startGPXSimulation } from '@/app/utils/gpsSimulator'
+import GpsDebugOverlay from '@/app/components/MapWrapper/GPXViewer/GpsDebugOverlay/GpsDebugOverlay'
+import SimulationButton from './SimulationButton/SimulationButton'
 
 export default function GPXViewer() {
-  console.log('[ENV]', {
-    NODE_ENV: process.env.NODE_ENV,
-    VERCEL_ENV: process.env.VERCEL_ENV,
-    NEXT_PUBLIC_VERCEL_ENV: process.env.NEXT_PUBLIC_VERCEL_ENV,
-  })
-
   const mapRef = useRef<HTMLDivElement>(null)
   const [isLocating, setIsLocating] = useState(() => Boolean(navigator?.geolocation))
   const { pendingRoute, clearPendingRoute } = useSharedRouteStore(
@@ -59,7 +53,6 @@ export default function GPXViewer() {
     refreshStorageInfo,
     loadRoute,
     setMapMaximized,
-    startGPS,
   } = useGPXViewerStore(
     useShallow((state) => ({
       gpsStatus: state.gpsStatus,
@@ -73,23 +66,9 @@ export default function GPXViewer() {
       refreshStorageInfo: state.refreshStorageInfo,
       loadRoute: state.loadRoute,
       setMapMaximized: state.setMapMaximized,
-      startGPS: state.startGPS,
     })),
   )
 
-  const [simulating, setSimulating] = useState(false)
-  const stopSimRef = useRef<(() => void) | null>(null)
-
-  const toggleSimulation = () => {
-    if (simulating) {
-      stopSimRef.current?.()
-      setSimulating(false)
-    } else {
-      stopSimRef.current = startGPXSimulation(routePoints)
-      startGPS()
-      setSimulating(true)
-    }
-  }
   useEffect(() => {
     if (!pendingRoute || pendingRoute.length < 2 || !mapInstance) {
       return
@@ -228,26 +207,7 @@ export default function GPXViewer() {
       <Stats />
       <Controllers />
       <GpsDebugOverlay />
-      {process.env.NEXT_PUBLIC_VERCEL_ENV !== 'production' && routePoints.length > 0 && (
-        <button
-          onClick={toggleSimulation}
-          style={{
-            position: 'fixed',
-            top: 60,
-            right: 8,
-            zIndex: 9999,
-            background: simulating ? '#ff4444' : '#00cc66',
-            color: '#fff',
-            border: 'none',
-            borderRadius: 6,
-            padding: '6px 12px',
-            fontSize: 12,
-            cursor: 'pointer',
-          }}
-        >
-          {simulating ? '⏹ Stop sim' : '▶ Simular GPX'}
-        </button>
-      )}
+      <SimulationButton />
     </div>
   )
 }

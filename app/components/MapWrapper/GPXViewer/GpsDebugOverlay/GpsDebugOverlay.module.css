@@ -1,0 +1,14 @@
+.overlay {
+  position: fixed;
+  bottom: 90px;
+  right: 8px;
+  background: rgba(0, 0, 0, 0.8);
+  color: #00ff88;
+  font-family: monospace;
+  font-size: 11px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  z-index: 9999;
+  pointer-events: none;
+  line-height: 1.7;
+}

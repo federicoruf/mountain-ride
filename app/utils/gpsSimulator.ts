@@ -1,4 +1,3 @@
-// utils/gpsSimulator.ts
 import type { RoutePoint } from '@/core/domain/route/RoutePoint.entity'
 
 export function startGPXSimulation(points: RoutePoint[], intervalMs = 800) {
@@ -36,7 +35,6 @@ export function startGPXSimulation(points: RoutePoint[], intervalMs = 800) {
       timestamp: Date.now(),
     } as GeolocationPosition
     storedSuccess(geolocationPosition)
-    console.log('GPX SIMULATOR', geolocationPosition)
   }, intervalMs)
 
   return () => {
