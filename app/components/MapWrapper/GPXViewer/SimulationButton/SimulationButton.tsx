@@ -26,7 +26,7 @@ export default function SimulationButton() {
     }
   }
 
-  if (process.env.NEXT_PUBLIC_VERCEL_ENV !== 'production' && routePoints.length > 0) {
+  if (process.env.NEXT_PUBLIC_VERCEL_ENV === 'production' && routePoints.length > 0) {
     return null
   }
   return (
