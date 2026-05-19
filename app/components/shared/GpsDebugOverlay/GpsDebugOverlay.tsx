@@ -4,10 +4,11 @@ import { useGPXViewerStore } from '@/app/store/useGPXViewer.store'
 import { useShallow } from 'zustand/shallow'
 
 export default function GpsDebugOverlay() {
-  const { gpsStatus, routePoints } = useGPXViewerStore(
+  const { stats, currentPos, routePoints } = useGPXViewerStore(
     useShallow((s) => ({
-      gpsStatus: s.gpsStatus,
+      stats: s.stats,
       routePoints: s.routePoints,
+      currentPos: s.currentPos,
     })),
   )
   if (process.env.NODE_ENV === 'production') return null
@@ -30,11 +31,10 @@ export default function GpsDebugOverlay() {
       }}
     >
       <div>
-        📍 {gpsStatus.lat?.toFixed(5)}, {gpsStatus.lon?.toFixed(5)}
+        📍 {currentPos?.lat.toFixed(5)}, {currentPos?.lng.toFixed(5)}
       </div>
-      <div>⚡ {gpsStatus.speed?.toFixed(1) ?? '—'} km/h</div>
-      <div>↗️ {gpsStatus.altitude?.toFixed(0) ?? '—'} m</div>
-      <div>📶 acc: {gpsStatus.accuracy?.toFixed(0) ?? '—'} m</div>
+      <div>⚡ {stats.speed?.toFixed(1) ?? '—'} km/h</div>
+      <div>↗️ {stats.alt?.toFixed(0) ?? '—'} m</div>
       <div>🗺️ puntos: {routePoints.length}</div>
     </div>
   )

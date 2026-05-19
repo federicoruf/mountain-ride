@@ -41,6 +41,7 @@ interface GPXViewerState {
   mapInstance: L.Map | null
   isFollowing: boolean
   isMapMaximized: boolean
+  currentPos: RoutePoint | null
 
   // Offline state
   offlineTileLayer: TileLayerOffline | null
@@ -78,6 +79,7 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
   fileName: null,
   mapInstance: null,
   isMapMaximized: false,
+  currentPos: null,
 
   // Offline initial state
   offlineTileLayer: null,
@@ -264,6 +266,7 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
 
         set((state) => ({
           gpsStatus: 'active',
+          currentPos: { lat, lng, ele: finalAltitude ?? 0 },
           stats: {
             ...state.stats,
             alt: finalAltitude ? Math.round(finalAltitude) : null,
