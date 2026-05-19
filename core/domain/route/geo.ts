@@ -88,13 +88,20 @@ export function getTrackGradientAt(userPos: RoutePoint, routePoints: RoutePoint[
     }
   }
 
-  // Calcular gradiente entre el punto anterior y siguiente del track
-  const prev = routePoints[Math.max(0, closestIdx - 1)]
-  const next = routePoints[Math.min(routePoints.length - 1, closestIdx + 1)]
+  const WINDOW = 3
+  const prevIdx = Math.max(0, closestIdx - WINDOW)
+  const nextIdx = Math.min(routePoints.length - 1, closestIdx + WINDOW)
+
+  const prev = routePoints[prevIdx]
+  const next = routePoints[nextIdx]
 
   const distKm = haversineKm(prev, next)
   if (distKm < 0.001) return null
 
   const eleChange = next.ele - prev.ele
-  return (eleChange / (distKm * 1000)) * 100
+  const gradient = (eleChange / (distKm * 1000)) * 100
+
+  if (Math.abs(gradient) > 35) return null
+
+  return gradient
 }
