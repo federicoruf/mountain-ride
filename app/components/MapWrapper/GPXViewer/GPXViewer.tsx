@@ -35,6 +35,7 @@ export default function GPXViewer() {
   console.log('[ENV]', {
     NODE_ENV: process.env.NODE_ENV,
     VERCEL_ENV: process.env.VERCEL_ENV,
+    NEXT_PUBLIC_VERCEL_ENV: process.env.NEXT_PUBLIC_VERCEL_ENV,
   })
 
   const mapRef = useRef<HTMLDivElement>(null)
