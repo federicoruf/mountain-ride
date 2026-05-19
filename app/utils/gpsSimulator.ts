@@ -23,7 +23,7 @@ export function startGPXSimulation(points: RoutePoint[], intervalMs = 800) {
       return
     }
     const p = points[index++]
-    storedSuccess({
+    const geolocationPosition = {
       coords: {
         latitude: p.lat,
         longitude: p.lng,
@@ -34,7 +34,9 @@ export function startGPXSimulation(points: RoutePoint[], intervalMs = 800) {
         heading: null,
       },
       timestamp: Date.now(),
-    } as GeolocationPosition)
+    } as GeolocationPosition
+    storedSuccess(geolocationPosition)
+    console.log('GPX SIMULATOR', geolocationPosition)
   }, intervalMs)
 
   return () => {
