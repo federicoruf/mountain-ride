@@ -59,6 +59,7 @@ export default function GPXViewer() {
     refreshStorageInfo,
     loadRoute,
     setMapMaximized,
+    startGPS,
   } = useGPXViewerStore(
     useShallow((state) => ({
       gpsStatus: state.gpsStatus,
@@ -72,6 +73,7 @@ export default function GPXViewer() {
       refreshStorageInfo: state.refreshStorageInfo,
       loadRoute: state.loadRoute,
       setMapMaximized: state.setMapMaximized,
+      startGPS: state.startGPS,
     })),
   )
 
@@ -84,6 +86,7 @@ export default function GPXViewer() {
       setSimulating(false)
     } else {
       stopSimRef.current = startGPXSimulation(routePoints)
+      startGPS()
       setSimulating(true)
     }
   }
