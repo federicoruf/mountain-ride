@@ -175,6 +175,12 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
   startGPS: () => {
     const { totalDist, mapInstance } = get()
 
+    Sentry.addBreadcrumb({
+      category: 'gps',
+      message: 'inicia GPS',
+      level: 'info',
+    })
+
     if (!navigator.geolocation) {
       alert('Geolocalización no disponible.')
       return
