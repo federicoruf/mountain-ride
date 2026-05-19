@@ -11,7 +11,7 @@ export default function GpsDebugOverlay() {
       currentPos: s.currentPos,
     })),
   )
-  if (process.env.NODE_ENV === 'production') return null
+  // if (process.env.NODE_ENV === 'production') return null
 
   return (
     <div

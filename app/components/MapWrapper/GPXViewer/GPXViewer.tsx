@@ -32,6 +32,10 @@ import GpsDebugOverlay from '@/app/components/shared/GpsDebugOverlay/GpsDebugOve
 import { startGPXSimulation } from '@/app/utils/gpsSimulator'
 
 export default function GPXViewer() {
+  console.log('[ENV]', {
+    NODE_ENV: process.env.NODE_ENV,
+  })
+
   const mapRef = useRef<HTMLDivElement>(null)
   const [isLocating, setIsLocating] = useState(() => Boolean(navigator?.geolocation))
   const { pendingRoute, clearPendingRoute } = useSharedRouteStore(
