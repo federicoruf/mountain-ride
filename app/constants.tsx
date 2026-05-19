@@ -12,4 +12,4 @@ export const GPS_LABELS = {
   error: 'error GPS',
 }
 
-export const MIN_DISTANCE_METERS_UPDATE = 0.05
+export const MIN_DISTANCE_KILOMETERS_UPDATE = 0.05

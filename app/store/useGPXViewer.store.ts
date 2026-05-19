@@ -15,7 +15,7 @@ import {
 } from 'leaflet.offline'
 import * as Sentry from '@sentry/nextjs'
 import { getElevation } from '@/core/infrastructure/elevation/openMeteo'
-import { MIN_DISTANCE_METERS_UPDATE } from '../constants'
+import { MIN_DISTANCE_KILOMETERS_UPDATE } from '../constants'
 
 // Because these variables are here, modifying them do not affect re-renders
 let routeLayer: L.Polyline | null = null
@@ -201,7 +201,7 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
 
         if (
           lastFetchedLocation &&
-          haversineKm(lastFetchedLocation, currentPosForCache) < MIN_DISTANCE_METERS_UPDATE
+          haversineKm(lastFetchedLocation, currentPosForCache) < MIN_DISTANCE_KILOMETERS_UPDATE
         ) {
           // Usamos la altitud guardada en caché
           finalAltitude = lastFetchedLocation.ele
@@ -297,9 +297,11 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
           mapInstance.setView([lat, lng], mapInstance.getZoom(), { animate: true })
         }
 
-        const userPos: RoutePoint = { lat, lng, ele: finalAltitude ?? 0 }
+        const userPos: RoutePoint = { lat, lng, ele: finalAltitude ?? prevUserPos?.ele ?? 0 }
 
-        const gradient = prevUserPos ? calcGradientPct(prevUserPos, userPos) : null
+        const hasReliableElevation = finalAltitude !== null
+        const gradient =
+          prevUserPos && hasReliableElevation ? calcGradientPct(prevUserPos, userPos) : null // ← no mostrar 0, mostrar null (sin dato)
         prevUserPos = userPos
 
         Sentry.addBreadcrumb({
