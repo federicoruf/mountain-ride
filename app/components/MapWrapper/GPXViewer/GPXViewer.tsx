@@ -225,7 +225,7 @@ export default function GPXViewer() {
       <Stats />
       <Controllers />
       <GpsDebugOverlay />
-      {process.env.VERCEL_ENV !== 'production' && routePoints.length > 0 && (
+      {process.env.NEXT_PUBLIC_VERCEL_ENV !== 'production' && routePoints.length > 0 && (
         <button
           onClick={toggleSimulation}
           style={{
