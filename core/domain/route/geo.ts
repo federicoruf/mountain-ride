@@ -73,3 +73,28 @@ export function calcGradientPct(from: RoutePoint, to: RoutePoint): number {
 
   return (eleDiff / distM) * 100
 }
+
+export function getTrackGradientAt(userPos: RoutePoint, routePoints: RoutePoint[]): number | null {
+  if (routePoints.length < 2) return null
+
+  // Encontrar el punto del track más cercano al usuario
+  let minDist = Infinity
+  let closestIdx = 0
+  for (let i = 0; i < routePoints.length; i++) {
+    const d = haversineKm(userPos, routePoints[i])
+    if (d < minDist) {
+      minDist = d
+      closestIdx = i
+    }
+  }
+
+  // Calcular gradiente entre el punto anterior y siguiente del track
+  const prev = routePoints[Math.max(0, closestIdx - 1)]
+  const next = routePoints[Math.min(routePoints.length - 1, closestIdx + 1)]
+
+  const distKm = haversineKm(prev, next)
+  if (distKm < 0.001) return null
+
+  const eleChange = next.ele - prev.ele
+  return (eleChange / (distKm * 1000)) * 100
+}

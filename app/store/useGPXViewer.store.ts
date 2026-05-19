@@ -3,7 +3,12 @@ import L from 'leaflet'
 import { RoutePoint } from '@/core/domain/route/RoutePoint.entity'
 import { Stats } from '@/core/domain/route/Stats.vo'
 import { GpsStatus } from '@/core/domain/route/GpsStatus.vo'
-import { totalDistanceKm, calcGradientPct, haversineKm } from '@/core/domain/route/geo'
+import {
+  totalDistanceKm,
+  calcGradientPct,
+  haversineKm,
+  getTrackGradientAt,
+} from '@/core/domain/route/geo'
 import { updateRouteTracking } from '@/core/application/usecases/updateRouteTracking'
 import { parseGPX } from '@/core/domain/route/gpxParser'
 import {
@@ -299,9 +304,11 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
 
         const userPos: RoutePoint = { lat, lng, ele: finalAltitude ?? prevUserPos?.ele ?? 0 }
 
-        const hasReliableElevation = finalAltitude !== null
+        const currentRoutePoints = get().routePoints
+
         const gradient =
-          prevUserPos && hasReliableElevation ? calcGradientPct(prevUserPos, userPos) : null // ← no mostrar 0, mostrar null (sin dato)
+          currentRoutePoints.length > 1 ? getTrackGradientAt(userPos, currentRoutePoints) : null
+
         prevUserPos = userPos
 
         Sentry.addBreadcrumb({
@@ -313,8 +320,6 @@ export const useGPXViewerStore = create<GPXViewerState>((set, get) => ({
             userPos,
           },
         })
-
-        const currentRoutePoints = get().routePoints
 
         if (currentRoutePoints.length > 1) {
           const update = updateRouteTracking({
