@@ -13,13 +13,13 @@ export default function GpsDebugOverlay() {
       currentPos: s.currentPos,
     })),
   )
-  if (process.env.NEXT_PUBLIC_VERCEL_ENV === 'preview' && isMapMaximized) {
+  if (process.env.NEXT_PUBLIC_VERCEL_ENV === 'production' && isMapMaximized) {
     return (
       <div className={styles.overlay}>
-        <div>↗️ {stats?.alt ?? '—'},</div>
+        <div>↗️ {stats?.alt ?? '—'} m</div>
         <div>⚡ {stats.speed ?? '—'} km/h</div>
         <div>📍 {stats.dist ?? '—'} kms</div>
-        <div>⛰️ {stats.gradient} </div>
+        <div>⛰️ {stats.gradient} %</div>
       </div>
     )
   }
