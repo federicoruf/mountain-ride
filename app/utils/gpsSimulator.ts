@@ -2,7 +2,7 @@
 import type { RoutePoint } from '@/core/domain/route/RoutePoint.entity'
 
 export function startGPXSimulation(points: RoutePoint[], intervalMs = 800) {
-  // if (process.env.NODE_ENV === 'production') return () => {}
+  if (process.env.VERCEL_ENV === 'production') return () => {}
 
   let index = 0
   let timerId: ReturnType<typeof setInterval>

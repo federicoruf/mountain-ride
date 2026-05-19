@@ -34,6 +34,7 @@ import { startGPXSimulation } from '@/app/utils/gpsSimulator'
 export default function GPXViewer() {
   console.log('[ENV]', {
     NODE_ENV: process.env.NODE_ENV,
+    VERCEL_ENV: process.env.VERCEL_ENV,
   })
 
   const mapRef = useRef<HTMLDivElement>(null)
@@ -223,7 +224,7 @@ export default function GPXViewer() {
       <Stats />
       <Controllers />
       <GpsDebugOverlay />
-      {process.env.NODE_ENV !== 'production' && routePoints.length > 0 && (
+      {process.env.VERCEL_ENV !== 'production' && routePoints.length > 0 && (
         <button
           onClick={toggleSimulation}
           style={{
