@@ -84,24 +84,6 @@ export default function Map() {
 
           const { latitude: lat, longitude: lng, altitude, accuracy } = pos.coords
 
-          // 📊 Log: GPS location acquired
-          Sentry.captureMessage('GPS location acquired', {
-            level: 'info',
-            contexts: {
-              gps: {
-                latitude: lat,
-                longitude: lng,
-                accuracy: accuracy,
-                altitude: altitude,
-                timestamp: new Date().toISOString(),
-              },
-            },
-            tags: {
-              component: 'Map',
-              feature: 'gps_location',
-            },
-          })
-
           map.setView([lat, lng], 15, { animate: true })
           if (pointsRef.current.length === 0) {
             addPoint({ lat, lng, ele: 0 }, 'destination')

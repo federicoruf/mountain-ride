@@ -2,7 +2,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import L, { map } from 'leaflet'
+import L from 'leaflet'
 import { tileLayerOffline } from 'leaflet.offline'
 import 'leaflet/dist/leaflet.css'
 import styles from './GPXViewer.module.css'
@@ -28,6 +28,8 @@ import { useShallow } from 'zustand/shallow'
 import OffRouteAlert from './OffRouteAlert/OffRouteAlert'
 import OfflineControl from './OfflineControl/OfflineControl'
 import { useSharedRouteStore } from '@/app/store/useSharedRoute.store'
+import GpsDebugOverlay from '@/app/components/MapWrapper/GPXViewer/GpsDebugOverlay/GpsDebugOverlay'
+import SimulationButton from './SimulationButton/SimulationButton'
 
 export default function GPXViewer() {
   const mapRef = useRef<HTMLDivElement>(null)
@@ -90,7 +92,9 @@ export default function GPXViewer() {
   }, [pendingRoute, mapInstance])
 
   useEffect(() => {
-    if (!mapRef.current) return
+    if (!mapRef.current) {
+      return
+    }
 
     let isAlive = true
     let userLocationMarker: L.Marker | null = null
@@ -114,9 +118,14 @@ export default function GPXViewer() {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          if (!isAlive) return
+          if (!isAlive) {
+            return
+          }
+
           const container = map.getContainer()
-          if (!container?.isConnected) return
+          if (!container?.isConnected) {
+            return
+          }
 
           const { latitude: lat, longitude: lng } = pos.coords
           map.setView([lat, lng], 15, { animate: true })
@@ -157,7 +166,9 @@ export default function GPXViewer() {
   }, [setMapInstance, setOfflineTileLayer, refreshStorageInfo])
 
   useEffect(() => {
-    if (!mapInstance) return
+    if (!mapInstance) {
+      return
+    }
 
     // Esperar múltiples frames para que el CSS se aplique completamente
     requestAnimationFrame(() => {
@@ -195,6 +206,8 @@ export default function GPXViewer() {
       <Progress />
       <Stats />
       <Controllers />
+      <GpsDebugOverlay />
+      <SimulationButton />
     </div>
   )
 }

@@ -11,3 +11,5 @@ export const GPS_LABELS = {
   active: 'GPS activo',
   error: 'error GPS',
 }
+
+export const MIN_DISTANCE_KILOMETERS_UPDATE = 0.05

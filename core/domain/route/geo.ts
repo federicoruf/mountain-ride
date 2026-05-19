@@ -1,4 +1,5 @@
 import type { RoutePoint } from './RoutePoint.entity'
+import * as Sentry from '@sentry/nextjs'
 
 export function haversineKm(a: RoutePoint, b: RoutePoint): number {
   const R = 6371
@@ -43,7 +44,64 @@ export function nearestSegment(
 
 export function calcGradientPct(from: RoutePoint, to: RoutePoint): number {
   const distM = haversineKm(from, to) * 1000
-  if (distM < 1) return 0
+
+  Sentry.addBreadcrumb({
+    category: 'gps',
+    message: 'Calculate haversineKm',
+    level: 'info',
+    data: {
+      from,
+      to,
+      distM,
+    },
+  })
+
+  if (distM < 1) {
+    return 0
+  }
   const eleDiff = to.ele - from.ele
+
+  Sentry.addBreadcrumb({
+    category: 'gps',
+    message: 'Calculate haversineKm - eleDiff',
+    level: 'info',
+    data: {
+      eleDiff,
+      distM,
+    },
+  })
+
   return (eleDiff / distM) * 100
+}
+
+export function getTrackGradientAt(userPos: RoutePoint, routePoints: RoutePoint[]): number | null {
+  if (routePoints.length < 2) return null
+
+  // Encontrar el punto del track más cercano al usuario
+  let minDist = Infinity
+  let closestIdx = 0
+  for (let i = 0; i < routePoints.length; i++) {
+    const d = haversineKm(userPos, routePoints[i])
+    if (d < minDist) {
+      minDist = d
+      closestIdx = i
+    }
+  }
+
+  const WINDOW = 3
+  const prevIdx = Math.max(0, closestIdx - WINDOW)
+  const nextIdx = Math.min(routePoints.length - 1, closestIdx + WINDOW)
+
+  const prev = routePoints[prevIdx]
+  const next = routePoints[nextIdx]
+
+  const distKm = haversineKm(prev, next)
+  if (distKm < 0.001) return null
+
+  const eleChange = next.ele - prev.ele
+  const gradient = (eleChange / (distKm * 1000)) * 100
+
+  if (Math.abs(gradient) > 35) return null
+
+  return gradient
 }
