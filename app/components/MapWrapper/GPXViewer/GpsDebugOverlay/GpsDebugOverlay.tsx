@@ -13,7 +13,13 @@ export default function GpsDebugOverlay() {
       currentPos: s.currentPos,
     })),
   )
-  if (process.env.NEXT_PUBLIC_VERCEL_ENV === 'production' && isMapMaximized) {
+
+  const isProduction = process.env.NEXT_PUBLIC_VERCEL_ENV === 'production'
+  //if not isMapMaximized and is vercel production, do not show debug info
+  if (isProduction && !isMapMaximized) {
+    return null
+  }
+  if (isProduction && isMapMaximized) {
     return (
       <div className={styles.overlay}>
         <div>↗️ {stats?.alt ?? '—'} m</div>
