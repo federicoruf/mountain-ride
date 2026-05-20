@@ -26,6 +26,7 @@ export default function SimulationButton() {
     }
   }
 
+  console.log('vercel', process.env)
   if (process.env.NEXT_PUBLIC_VERCEL_ENV === 'production' && routePoints.length > 0) {
     return null
   }
